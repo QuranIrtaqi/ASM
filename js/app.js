@@ -241,8 +241,7 @@ function renderCoachStep() {
 
   if (dotsContainer) {
     dotsContainer.innerHTML = COACH_MARKS_STEPS.map((_, i) => `
-      <button type="button" onclick="startCoachMarksTour(${i})" class="h-2 rounded-full transition-all ${
-        i === currentCoachStep ? 'w-5 bg-gold-500' : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
+      <button type="button" onclick="startCoachMarksTour(${i})" class="h-2 rounded-full transition-all ${i === currentCoachStep ? 'w-5 bg-gold-500' : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
       }" title="${stepWord} ${i + 1}"></button>
     `).join('');
   }
@@ -498,9 +497,9 @@ function renderSurahs() {
           <button type="button"
             onclick="event.stopPropagation(); toggleSurah(${s.id})"
             class="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 shrink-0 ${isDone
-              ? 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-emerald-700/30 active:scale-90 ring-2 ring-emerald-500/30'
-              : 'border-2 border-slate-300 dark:border-slate-700 hover:border-emerald-600 dark:hover:border-emerald-400 text-slate-300 dark:text-slate-600 hover:text-emerald-700 dark:hover:text-emerald-400 bg-white/70 dark:bg-slate-800/70 active:scale-90'
-            }"
+        ? 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-emerald-700/30 active:scale-90 ring-2 ring-emerald-500/30'
+        : 'border-2 border-slate-300 dark:border-slate-700 hover:border-emerald-600 dark:hover:border-emerald-400 text-slate-300 dark:text-slate-600 hover:text-emerald-700 dark:hover:text-emerald-400 bg-white/70 dark:bg-slate-800/70 active:scale-90'
+      }"
             title="${isDone ? t('toggle_surah_undone') : t('toggle_surah_done')}"
             aria-label="${isDone ? t('toggle_surah_undone') : t('toggle_surah_done')}">
             <i data-lucide="check" class="w-4 h-4 stroke-[3] ${isDone ? '' : 'opacity-0 group-hover:opacity-40 transition-opacity'}"></i>
@@ -1403,7 +1402,8 @@ function attachPreviewSwipe() {
       const diffY = e.changedTouches[0].clientY - startY;
       if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
         // RTL Quran: swipe left -> next page (1), swipe right -> previous page (-1)
-        if (diffX < 0) {
+        // Swiping to the left (diffX < 0) turns to the previous page (-1)
+        if (diffX > 0) {
           navigatePreviewPage(1);
         } else {
           navigatePreviewPage(-1);
@@ -1411,6 +1411,21 @@ function attachPreviewSwipe() {
       }
     }
   }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (modal && !modal.classList.contains('hidden')) {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        navigatePreviewPage(1);
+      } else if (e.key === 'ArrowRight') {
+        navigatePreviewPage(-1);
+      } else if (e.key === 'Escape') {
+        closePagePreview();
+      }
+    }
+  });
 }
 
 // ==========================================
@@ -1818,8 +1833,8 @@ function renderDailyWard() {
         intervalBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] border border-emerald-300/60 dark:border-emerald-800 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${t('daily_ward_interval_28', 'كل 28 يوم (إتقان تام)')}</span>`;
       }
 
-      const overdueText = s.overdueDays === 999 
-        ? t('daily_ward_not_reviewed', 'لم تراجع مسبقاً') 
+      const overdueText = s.overdueDays === 999
+        ? t('daily_ward_not_reviewed', 'لم تراجع مسبقاً')
         : (s.overdueDays > 0 ? `${t('daily_ward_overdue_prefix', 'متأخرة')} ${formatStdNum(s.overdueDays)} ${t('days_streak', 'أيام')}` : t('daily_ward_due_today', 'مستحقة اليوم'));
 
       return `
@@ -1953,16 +1968,16 @@ function renderDailyWard() {
 function updateReminderUI() {
   // Option removed per user request
 }
-function openRemindersModal() {}
-function closeRemindersModal() {}
-function checkDailyReminder() {}
+function openRemindersModal() { }
+function closeRemindersModal() { }
+function checkDailyReminder() { }
 
 // ==========================================
 // MISTAKES NOTEBOOK (دفتر التثبيت وسجل الأخطاء)
 // ==========================================
 function updateMistakesBadge() {
   const count = (state.mistakesNotebook && state.mistakesNotebook.length) || 0;
-  
+
   const headerBadge = document.getElementById('headerMistakesCount');
   if (headerBadge) {
     headerBadge.textContent = formatStdNum(count);
@@ -2103,7 +2118,7 @@ function launchMistakeRetest(mistakeId) {
   if (!m) return;
   closeMistakesModal();
   switchMode('tamkeen');
-  
+
   // Custom single question retest targeting this exact ayah
   tamkeenState.currentQuestion = {
     surahId: m.surahId,
@@ -2896,8 +2911,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. If Quran page preview modal is open, close it and preserve exact scroll position
     const previewModal = document.getElementById('pagePreviewModal');
     if (previewModal && !previewModal.classList.contains('hidden')) {
-      const scrollYToKeep = (typeof savedPagePreviewScrollY === 'number') 
-        ? savedPagePreviewScrollY 
+      const scrollYToKeep = (typeof savedPagePreviewScrollY === 'number')
+        ? savedPagePreviewScrollY
         : currentScrollY;
 
       if (typeof closePagePreview === 'function') {
