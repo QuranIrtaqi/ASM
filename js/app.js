@@ -89,7 +89,7 @@ const COACH_MARKS_STEPS = [
     icon: 'flame',
     title: 'شعلة الالتزام ورصيد أيام التعويض (Streak)',
     text: 'تابع التزامك اليومي وترقّ عبر 8 أوسمة نبوية متدرجة حتى تتوج بـ «👑 تاج الوقار». يحمي نظام التعويض سلسلتك من الانقطاع برصيد أيام تعويض (تلقائياً أو يدوياً) يزداد مع استمرارك كل 7 أسابيع.',
-    switchView: 'surah'
+    switchView: 'today'
   },
   {
     targetSelector: '#dailyWardContainer',
@@ -100,7 +100,7 @@ const COACH_MARKS_STEPS = [
     icon: 'calendar-check',
     title: 'الورد اليومي الذكي للمراجعة والحفظ',
     text: 'بطاقة ذكية تقترح عليك يومياً السور والصفحات المستحقة للمراجعة بناءً على خوارزمية التكرار المتباعد لمنع تفلت الحفظ، مع إمكانية تسجيل إنجاز مراجعة السورة بنقرة واحدة.',
-    switchView: 'surah'
+    switchView: 'today'
   },
   {
     targetSelector: '#tabModeSurah',
@@ -432,30 +432,29 @@ function renderSurahs() {
     let progressLabel = '';
     let pagesCount = 0;
     const pUnit = t('p_short');
+    const ayahsDone = Math.min(s.ayahs, Math.max(0, (state.ayahs && state.ayahs[s.id]) || 0));
 
     for (let p = s.startPage; p <= s.endPage; p++) {
       if (state.memorizedPages[p]) pagesCount++;
     }
 
-    if (totalPages === 1) {
-      if (isDone) {
-        pct = 100;
-        progressLabel = `100% (${formatStdNum(1)}/${formatStdNum(1)} ${pUnit})`;
-      } else {
-        pct = 0;
-        progressLabel = `0% (${formatStdNum(0)}/${formatStdNum(1)} ${pUnit})`;
-      }
+    if (isDone) {
+      pct = 100;
+      progressLabel = `100% (${formatStdNum(totalPages)}/${formatStdNum(totalPages)} ${pUnit})`;
     } else {
-      if (isDone) {
-        pct = 100;
-        progressLabel = `100% (${formatStdNum(totalPages)}/${formatStdNum(totalPages)} ${pUnit})`;
+      const pagePct = totalPages > 1 ? Math.round((pagesCount / totalPages) * 100) : 0;
+      const ayahPct = ayahsDone > 0 ? Math.round((ayahsDone / s.ayahs) * 100) : 0;
+
+      if (ayahsDone > 0 && ayahPct >= pagePct) {
+        pct = ayahPct;
+        progressLabel = `${formatStdNum(pct)}% (${formatStdNum(ayahsDone)}/${formatStdNum(s.ayahs)} ${t('ayah')})`;
       } else {
-        pct = Math.round((pagesCount / totalPages) * 100);
-        progressLabel = `${pct}% (${formatStdNum(pagesCount)}/${formatStdNum(totalPages)} ${pUnit})`;
+        pct = pagePct;
+        progressLabel = `${formatStdNum(pct)}% (${formatStdNum(pagesCount)}/${formatStdNum(totalPages)} ${pUnit})`;
       }
     }
 
-    const hasStarted = !isDone && (pagesCount > 0 || (state.ayahs && state.ayahs[s.id] > 0));
+    const hasStarted = !isDone && (pagesCount > 0 || ayahsDone > 0);
 
     const typeLabel = s.type === 'مكية' ? t('meccan') : t('medinan');
     let cardBgClass = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-800 shadow-sm";
@@ -707,7 +706,7 @@ function renderPages() {
           id="page-cell-${p}"
           onclick="togglePage(${p})" 
           title="${t('page')} ${formatStdNum(p)} | ${t('juz')} ${formatStdNum(juz)} | ${surahNames} (${isDone ? t('completed') : t('in_progress')})"
-          class="page-box cursor-pointer relative group h-11 sm:h-12 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-all shadow-sm active:scale-95 touch-manipulation select-none ${isDone
+          class="page-box cursor-pointer relative group h-12 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center transition-all shadow-sm active:scale-95 touch-manipulation select-none ${isDone
           ? 'bg-emerald-700 text-white shadow-emerald-800/30'
           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-100 hover:text-emerald-900 dark:hover:bg-emerald-950 dark:hover:text-emerald-200 border border-slate-200/90 dark:border-slate-700'
         }">
@@ -768,7 +767,7 @@ function renderPages() {
         </div>
 
         <!-- شبكة صفحات الجزء مع فواصل الأحزاب -->
-        <div class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-1.5 sm:gap-2">
+        <div class="grid grid-cols-4 min-[440px]:grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
           ${juzPagesHtml}
         </div>
       </section>
@@ -789,6 +788,51 @@ function renderPages() {
 
   container.innerHTML = html;
   lucide.createIcons();
+  initJuzScrollObserver();
+}
+
+let juzScrollObserver = null;
+let isUserSwipingJuzBar = false;
+function initJuzScrollObserver() {
+  if (juzScrollObserver) {
+    juzScrollObserver.disconnect();
+    juzScrollObserver = null;
+  }
+  if (typeof IntersectionObserver === 'undefined') return;
+  const blocks = document.querySelectorAll('#pageGridContainer section[id^="juz-block-"]');
+  if (!blocks.length) return;
+
+  const jumperContainer = document.getElementById('juzJumpersContainer');
+  const scroller = jumperContainer ? jumperContainer.parentElement : null;
+  if (scroller && !scroller.dataset.swipeBound) {
+    scroller.dataset.swipeBound = 'true';
+    scroller.addEventListener('touchstart', () => { isUserSwipingJuzBar = true; }, { passive: true });
+    scroller.addEventListener('touchend', () => { setTimeout(() => { isUserSwipingJuzBar = false; }, 400); }, { passive: true });
+  }
+
+  juzScrollObserver = new IntersectionObserver((entries) => {
+    const visible = entries
+      .filter(e => e.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (!visible.length) return;
+    const juzNum = visible[0].target.id.replace('juz-block-', '');
+    document.querySelectorAll('#juzJumpersContainer button').forEach(b => b.classList.remove('juz-jumper-active'));
+    const btn = document.getElementById(`juz-btn-${juzNum}`);
+    if (btn) {
+      btn.classList.add('juz-jumper-active');
+      if (scroller && !isUserSwipingJuzBar) {
+        const targetLeft = btn.offsetLeft - (scroller.clientWidth / 2) + (btn.offsetWidth / 2);
+        scroller.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      }
+    }
+  }, { rootMargin: '-120px 0px -65% 0px', threshold: 0.01 });
+
+  blocks.forEach(b => juzScrollObserver.observe(b));
+}
+
+function openJuzInPages(juzNum, startPage) {
+  switchMode('page', true);
+  setTimeout(() => jumpToPage(startPage, juzNum), 80);
 }
 
 function renderJuz() {
@@ -805,8 +849,8 @@ function renderJuz() {
     const isComplete = donePages === totalPages;
 
     return `
-      <div class="bg-white dark:bg-slate-900 border ${isComplete ? 'border-emerald-500 dark:border-emerald-600 bg-emerald-50/20' : 'border-slate-200 dark:border-slate-800'
-      } rounded-2xl p-4 shadow-sm space-y-3 font-sans">
+      <div onclick="openJuzInPages(${j.juz}, ${j.start})" class="cursor-pointer bg-white dark:bg-slate-900 border ${isComplete ? 'border-emerald-500 dark:border-emerald-600 bg-emerald-50/20' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-700'
+      } rounded-2xl p-4 shadow-sm space-y-3 font-sans transition active:scale-[0.99]">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold ${isComplete ? 'bg-emerald-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -831,14 +875,14 @@ function renderJuz() {
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
           <span class="text-slate-400 text-[10px] font-sans">${t('pages')}: ${formatStdNum(j.start)} - ${formatStdNum(j.end)}</span>
           <div class="flex items-center gap-1.5">
-            <button onclick="startTamkeenForJuz(${j.juz})" title="${t('test_juz')}" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 hover:bg-amber-100 font-bold transition text-xs flex items-center gap-1">
+            <button onclick="event.stopPropagation(); startTamkeenForJuz(${j.juz})" title="${t('test_juz')}" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 hover:bg-amber-100 font-bold transition text-xs flex items-center gap-1">
               <i data-lucide="brain" class="w-3 h-3 text-amber-600"></i>
               <span>${t('test_me')}</span>
             </button>
-            <button onclick="markWholeJuz(${j.juz}, true)" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 font-bold transition text-xs">
+            <button onclick="event.stopPropagation(); markWholeJuz(${j.juz}, true)" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 font-bold transition text-xs">
               ${t('save')}
             </button>
-            <button onclick="markWholeJuz(${j.juz}, false)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-rose-600 font-bold transition text-xs">
+            <button onclick="event.stopPropagation(); markWholeJuz(${j.juz}, false)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-rose-600 font-bold transition text-xs">
               ${t('cancel')}
             </button>
           </div>
@@ -1240,6 +1284,32 @@ function changePageReciter(reciterId) {
 }
 
 let savedPagePreviewScrollY = null;
+let isPreviewDistractionFree = false;
+const preloadedPreviewPages = new Set();
+
+function preloadPreviewPage(pageNum) {
+  if (pageNum < 1 || pageNum > 604 || preloadedPreviewPages.has(pageNum)) return;
+  preloadedPreviewPages.add(pageNum);
+  const padded = String(pageNum).padStart(3, '0');
+  const preImg = new Image();
+  preImg.src = `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${padded}.png`;
+}
+
+function togglePreviewDistractionFree(forceState = null) {
+  isPreviewDistractionFree = (typeof forceState === 'boolean') ? forceState : !isPreviewDistractionFree;
+  const headerBar = document.getElementById('previewHeaderBar');
+  const audioBar = document.getElementById('pageAudioBar');
+  const footerBar = document.getElementById('previewFooterBar');
+  const img = document.getElementById('previewPageImage');
+
+  if (headerBar) headerBar.classList.toggle('hidden', isPreviewDistractionFree);
+  if (audioBar) audioBar.classList.toggle('hidden', isPreviewDistractionFree);
+  if (footerBar) footerBar.classList.toggle('hidden', isPreviewDistractionFree);
+  if (img) {
+    img.classList.toggle('max-h-[66vh]', !isPreviewDistractionFree);
+    img.classList.toggle('max-h-[86vh]', isPreviewDistractionFree);
+  }
+}
 
 function openPagePreview(pageNum) {
   savedPagePreviewScrollY = window.scrollY || window.pageYOffset || (document.documentElement ? document.documentElement.scrollTop : 0) || 0;
@@ -1248,6 +1318,7 @@ function openPagePreview(pageNum) {
     stopPageAudio();
   }
   currentPreviewPage = targetPage;
+  togglePreviewDistractionFree(false);
   const modal = document.getElementById('pagePreviewModal');
   if (!modal) return;
   initPageReciterSelect();
@@ -1259,6 +1330,7 @@ function openPagePreview(pageNum) {
 
 function closePagePreview() {
   stopPageAudio();
+  togglePreviewDistractionFree(false);
   const modal = document.getElementById('pagePreviewModal');
   if (modal) modal.classList.add('hidden');
   if (typeof savedPagePreviewScrollY === 'number') {
@@ -1356,6 +1428,8 @@ function updatePagePreviewUI() {
     img.dataset.tryBackup = "false";
     img.src = `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${paddedPage}.png`;
   }
+  preloadPreviewPage(p + 1);
+  preloadPreviewPage(p - 1);
   const sc = document.getElementById('previewScrollContainer');
   if (sc) sc.scrollTop = 0;
 }
@@ -1388,29 +1462,56 @@ function attachPreviewSwipe() {
 
   let startX = 0;
   let startY = 0;
+  let tracking = false;
+
+  const handleSwipeEnd = (endX, endY) => {
+    if (!tracking) return;
+    tracking = false;
+    const diffX = endX - startX;
+    const diffY = endY - startY;
+    if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.2) {
+      // RTL Quran: swipe right (diffX > 0) -> next page (1), swipe left -> previous page (-1)
+      if (diffX > 0) {
+        navigatePreviewPage(1);
+      } else {
+        navigatePreviewPage(-1);
+      }
+    }
+  };
 
   modal.addEventListener('touchstart', (e) => {
     if (e.touches.length === 1) {
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
+      tracking = true;
     }
+  }, { passive: true });
+
+  modal.addEventListener('touchcancel', () => {
+    tracking = false;
   }, { passive: true });
 
   modal.addEventListener('touchend', (e) => {
     if (e.changedTouches.length === 1) {
-      const diffX = e.changedTouches[0].clientX - startX;
-      const diffY = e.changedTouches[0].clientY - startY;
-      if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
-        // RTL Quran: swipe left -> next page (1), swipe right -> previous page (-1)
-        // Swiping to the left (diffX < 0) turns to the previous page (-1)
-        if (diffX > 0) {
-          navigatePreviewPage(1);
-        } else {
-          navigatePreviewPage(-1);
-        }
-      }
+      handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
     }
   }, { passive: true });
+
+  // Also support mouse/pointer drag when testing on desktop or trackpad
+  modal.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button === 0) {
+      if (e.target && ['BUTTON', 'SELECT', 'INPUT', 'A'].includes(e.target.tagName)) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      tracking = true;
+    }
+  });
+
+  modal.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse') {
+      handleSwipeEnd(e.clientX, e.clientY);
+    }
+  });
 
   window.addEventListener('keydown', (e) => {
     if (modal && !modal.classList.contains('hidden')) {
@@ -1473,7 +1574,7 @@ function renderPlanner() {
   }).join('');
 
   const studyDays = state.studyDays || 7;
-  const dailyTarget = (state.goal > 0 && studyDays > 0) ? Math.max(1, Math.ceil(state.goal / studyDays)) : 1;
+  const dailyTarget = (state.goal > 0 && studyDays > 0) ? Math.round((state.goal / studyDays) * 100) / 100 : 1;
   const chosenReviewDaysCount = (state.reviewDays && state.reviewDays.length > 0) ? state.reviewDays.length : 7;
   const currentLang = (typeof getAppLanguage === 'function') ? getAppLanguage() : 'ar';
   const dateLocale = (currentLang === 'en') ? 'en-US' : (currentLang === 'it' ? 'it-IT' : 'ar-EG-u-nu-latn');
@@ -1695,7 +1796,7 @@ function renderPlanner() {
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2">
           <span class="text-slate-500">${t('weekly_goal_label', 'الهدف الأسبوعي:')}</span>
-          <input type="number" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-bold text-slate-800 dark:text-white">
+          <input type="number" step="any" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-bold text-slate-800 dark:text-white">
           <span class="text-slate-400">${t('pages_unit', 'صفحة')}</span>
         </div>
         <div class="flex items-center gap-2">
@@ -1703,8 +1804,10 @@ function renderPlanner() {
           <input type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-12 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-bold text-slate-800 dark:text-white">
           <span class="text-slate-400">${t('days_unit', 'أيام')}</span>
         </div>
-        <div class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">
-          ${t('daily_target_label', 'الهدف اليومي:')} <b class="font-bold">${formatStdNum(dailyTarget)}</b> ${t('pages_unit', 'صفحة')}
+        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">
+          <span>${t('daily_target_label', 'الهدف اليومي:')}</span>
+          <input type="number" step="any" min="0" max="100" value="${state.goal > 0 ? dailyTarget : ''}" placeholder="0" onchange="setDailyGoal(this.value)" class="w-14 px-1.5 py-0.5 rounded-md border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-center font-bold text-emerald-900 dark:text-emerald-200">
+          <span>${t('pages_unit', 'صفحة')}</span>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
@@ -2103,23 +2206,73 @@ function renderMistakesNotebook() {
   lucide.createIcons();
 }
 
+function showConfirmModal({ title = 'تأكيد الإجراء', message = '', confirmText = 'تأكيد', cancelText = 'إلغاء', onConfirm = null, onCancel = null }) {
+  const modal = document.getElementById('appConfirmModal');
+  const titleEl = document.getElementById('appConfirmTitle');
+  const msgEl = document.getElementById('appConfirmMessage');
+  const yesBtn = document.getElementById('btnAppConfirmYes');
+  const cancelBtn = document.getElementById('btnAppConfirmCancel');
+  if (!modal || !yesBtn || !cancelBtn) {
+    if (confirm(message || title)) {
+      if (typeof onConfirm === 'function') onConfirm();
+    } else if (typeof onCancel === 'function') {
+      onCancel();
+    }
+    return;
+  }
+
+  if (titleEl) titleEl.textContent = title;
+  if (msgEl) msgEl.textContent = message;
+  yesBtn.textContent = confirmText;
+  cancelBtn.textContent = cancelText;
+
+  const closeAndRun = (cb) => {
+    modal.classList.add('hidden');
+    yesBtn.onclick = null;
+    cancelBtn.onclick = null;
+    modal.onclick = null;
+    if (typeof cb === 'function') cb();
+  };
+
+  yesBtn.onclick = () => closeAndRun(onConfirm);
+  cancelBtn.onclick = () => closeAndRun(onCancel);
+  modal.onclick = (e) => {
+    if (e.target === modal) closeAndRun(onCancel);
+  };
+  modal.classList.remove('hidden');
+}
+
 function confirmClearMistakesNotebook() {
   if (!state.mistakesNotebook || state.mistakesNotebook.length === 0) {
     showToast("دفتر التثبيت فارغ بالفعل");
     return;
   }
-  if (confirm("هل أنت متأكد من رغبتك في تفريغ دفتر التثبيت وسجل الأخطاء بالكامل؟")) {
-    clearMistakesNotebook();
-  }
+  showConfirmModal({
+    title: "تفريغ دفتر التثبيت",
+    message: "هل أنت متأكد من رغبتك في تفريغ دفتر التثبيت وسجل الأخطاء بالكامل؟",
+    confirmText: "نعم، تفريغ الكل",
+    cancelText: "إلغاء",
+    onConfirm: () => clearMistakesNotebook()
+  });
 }
 
 function launchMistakeRetest(mistakeId) {
   const m = (state.mistakesNotebook || []).find(x => x.id === mistakeId);
   if (!m) return;
   closeMistakesModal();
-  switchMode('tamkeen');
 
-  // Custom single question retest targeting this exact ayah
+  const rawOptions = [
+    m.correct,
+    m.wrongChoice && m.wrongChoice !== m.correct ? m.wrongChoice : 'إجابة بديلة',
+    'خيار تدريبي آخر'
+  ];
+  const uniqueOptions = [...new Set(rawOptions)].sort(() => 0.5 - Math.random());
+
+  // Reset Tamkeen quiz state and set the target question BEFORE switchMode('tamkeen')
+  // so renderTamkeenQuiz() displays it immediately instead of triggering an async fetch.
+  tamkeenState.isAnswered = false;
+  tamkeenState.selectedOptionIndex = null;
+  tamkeenState.isBlurred = true;
   tamkeenState.currentQuestion = {
     surahId: m.surahId,
     surahName: m.surahName,
@@ -2127,23 +2280,18 @@ function launchMistakeRetest(mistakeId) {
     verse: m.verse,
     correct: m.correct,
     mode: m.mode || 'next_ayah',
-    options: [
-      m.correct,
-      m.wrongChoice || 'إجابة بديلة',
-      'خيار تدريبي آخر'
-    ].sort(() => 0.5 - Math.random()),
-    answered: false,
-    selectedIdx: null,
-    isCorrect: null
+    options: uniqueOptions,
+    shuffledOptions: uniqueOptions,
+    source: 'offline'
   };
-  tamkeenState.stats.totalQuestions++;
-  renderTamkeenQuiz();
+
+  switchMode('tamkeen');
   showToast(`جاري اختبار تثبيت الآية (${formatStdNum(m.ayahNum)}) من سورة ${m.surahName} 🎯`);
 }
 
 function updateMobileNavBadges() {
-  const surahBtn = document.getElementById('mobileTabSurah');
-  if (!surahBtn) return;
+  const todayBtn = document.getElementById('mobileTabToday') || document.getElementById('mobileTabSurah');
+  if (!todayBtn) return;
   let badge = document.getElementById('mobileDueReviewBadge');
   const { totalDueCount } = (typeof getDueReviewSurahs === 'function') ? getDueReviewSurahs() : { totalDueCount: 0 };
   if (totalDueCount > 0) {
@@ -2151,8 +2299,8 @@ function updateMobileNavBadges() {
       badge = document.createElement('span');
       badge.id = 'mobileDueReviewBadge';
       badge.className = 'absolute top-1 right-2 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-bold font-mono leading-none shadow-xs';
-      surahBtn.classList.add('relative');
-      surahBtn.appendChild(badge);
+      todayBtn.classList.add('relative');
+      todayBtn.appendChild(badge);
     }
     badge.textContent = formatStdNum(totalDueCount);
     badge.classList.remove('hidden');
@@ -2161,13 +2309,337 @@ function updateMobileNavBadges() {
   }
 }
 
+let isEditingHifzPlan = false;
+let planStartMode = 'juz'; // 'juz' | 'surah' | 'page'
+
+function toggleEditHifzPlan(editing) {
+  isEditingHifzPlan = Boolean(editing);
+  renderTodayHifzPlan();
+}
+
+function setPlanStartMode(mode) {
+  planStartMode = mode;
+  renderTodayHifzPlan();
+}
+
+function onPlanJuzChange(juzVal) {
+  const j = AJZA.find(x => x.juz === Number(juzVal));
+  const input = document.getElementById('planStartPageInput');
+  if (j && input) input.value = j.start;
+}
+
+function onPlanSurahChange(surahVal) {
+  const s = SURAHS.find(x => x.id === Number(surahVal));
+  const input = document.getElementById('planStartPageInput');
+  if (s && input) input.value = s.startPage;
+}
+
+function setPlanPacePreset(val) {
+  const input = document.getElementById('planPagesPerDayInput');
+  if (input) input.value = val;
+}
+
+function submitHifzPlanForm() {
+  const pageEl = document.getElementById('planStartPageInput');
+  const paceEl = document.getElementById('planPagesPerDayInput');
+  const startPage = Math.min(604, Math.max(1, parseInt(pageEl ? pageEl.value : 1) || 1));
+  const paceRaw = parseFloat(String(paceEl ? paceEl.value : 1).replace(',', '.')) || 1;
+  const pagesPerDay = Math.min(20, Math.max(0.25, Math.round(paceRaw * 100) / 100));
+
+  isEditingHifzPlan = false;
+  saveHifzPlan({
+    enabled: true,
+    startPage,
+    pagesPerDay
+  });
+}
+
+function renderTodayHifzPlan() {
+  const container = document.getElementById('todayHifzPlanCard');
+  if (!container) return;
+
+  const plan = (typeof normalizeHifzPlan === 'function') ? normalizeHifzPlan(state.hifzPlan) : (state.hifzPlan || { enabled: false, startPage: 1, pagesPerDay: 1 });
+
+  if (!plan.enabled || isEditingHifzPlan) {
+    const curJuz = getJuzForPage(plan.startPage);
+    const curSurah = SURAHS.find(s => plan.startPage >= s.startPage && plan.startPage <= s.endPage) || SURAHS[0];
+
+    const juzOptions = AJZA.map(j => `<option value="${j.juz}" ${j.juz === curJuz ? 'selected' : ''}>${t('juz', 'الجزء')} ${formatStdNum(j.juz)} (${j.name} - ${t('p_short', 'ص')} ${formatStdNum(j.start)})</option>`).join('');
+    const surahOptions = SURAHS.map(s => `<option value="${s.id}" ${s.id === curSurah.id ? 'selected' : ''}>${formatStdNum(s.id)}. ${s.name} (${t('p_short', 'ص')} ${formatStdNum(s.startPage)})</option>`).join('');
+
+    container.innerHTML = `
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 p-4 sm:p-5 shadow-sm space-y-4 font-sans">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <i data-lucide="compass" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">${t('hifz_plan_title', 'خطة الحفظ اليومية المخصصة')}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${t('hifz_plan_setup_desc', 'حدد نقطة البداية والمقدار اليومي (مثل 0.5 أو 1 صفحة) ليظهر لك وردك تلقائياً كل يوم.')}</p>
+            </div>
+          </div>
+          ${plan.enabled ? `
+            <button type="button" onclick="toggleEditHifzPlan(false)" class="px-2.5 py-1 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white bg-slate-100 dark:bg-slate-800">✕</button>
+          ` : ''}
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" onclick="setPlanStartMode('juz')" class="min-h-[38px] rounded-xl text-xs font-bold transition ${planStartMode === 'juz' ? 'bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-xs' : 'text-slate-600 dark:text-slate-400'}">${t('plan_start_by_juz', 'حسب الجزء')}</button>
+          <button type="button" onclick="setPlanStartMode('surah')" class="min-h-[38px] rounded-xl text-xs font-bold transition ${planStartMode === 'surah' ? 'bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-xs' : 'text-slate-600 dark:text-slate-400'}">${t('plan_start_by_surah', 'حسب السورة')}</button>
+          <button type="button" onclick="setPlanStartMode('page')" class="min-h-[38px] rounded-xl text-xs font-bold transition ${planStartMode === 'page' ? 'bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-xs' : 'text-slate-600 dark:text-slate-400'}">${t('plan_start_by_page', 'رقم الصفحة')}</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            ${planStartMode === 'juz' ? `
+              <select onchange="onPlanJuzChange(this.value)" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+                ${juzOptions}
+              </select>
+            ` : (planStartMode === 'surah' ? `
+              <select onchange="onPlanSurahChange(this.value)" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+                ${surahOptions}
+              </select>
+            ` : '')}
+            <div class="flex items-center gap-2">
+              <label for="planStartPageInput" class="text-xs font-semibold text-slate-500 whitespace-nowrap">${t('plan_start_by_page', 'رقم الصفحة')}:</label>
+              <input id="planStartPageInput" type="number" min="1" max="604" value="${plan.startPage}" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center text-slate-900 dark:text-white">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <label for="planPagesPerDayInput" class="text-xs font-semibold text-slate-500 whitespace-nowrap">${t('plan_daily_pace', 'المقدار اليومي')}:</label>
+              <input id="planPagesPerDayInput" type="number" step="any" min="0.25" max="20" value="${plan.pagesPerDay}" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center text-slate-900 dark:text-white">
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setPlanPacePreset(0.5)" class="flex-1 min-h-[34px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-xs font-bold text-slate-700 dark:text-slate-300">0.5 ${t('p_short', 'ص')}</button>
+              <button type="button" onclick="setPlanPacePreset(1)" class="flex-1 min-h-[34px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-xs font-bold text-slate-700 dark:text-slate-300">1 ${t('p_short', 'ص')}</button>
+              <button type="button" onclick="setPlanPacePreset(2)" class="flex-1 min-h-[34px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-xs font-bold text-slate-700 dark:text-slate-300">2 ${t('p_short', 'ص')}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="submitHifzPlanForm()" class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition active:scale-95">
+            ${t('plan_activate_btn', 'تفعيل الخطة')}
+          </button>
+          ${plan.enabled ? `
+            <button type="button" onclick="isEditingHifzPlan = false; disableHifzPlan();" class="min-h-[44px] py-2.5 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold transition active:scale-95">
+              ${t('plan_disable_btn', 'إيقاف الخطة')}
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  const assignment = getTodayHifzAssignment();
+  if (!assignment || !assignment.enabled) return;
+
+  if (assignment.isReviewDay) {
+    const pagesHtml = assignment.reviewPages.length > 0
+      ? assignment.reviewPages.map(p => `
+          <button type="button" onclick="openPagePreview(${p})" class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900 border border-amber-300/70 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+            <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
+            <span>${t('page', 'صفحة')} ${formatStdNum(p)}</span>
+          </button>
+        `).join('')
+      : `<p class="text-xs text-slate-500 dark:text-slate-400">${t('plan_review_day_empty', 'لا توجد صفحات محفوظة جديدة للمراجعة في هذه الدورة بعد.')}</p>`;
+
+    container.innerHTML = `
+      <div class="rounded-3xl bg-gradient-to-br from-amber-50 via-white to-amber-50/40 dark:from-amber-950/40 dark:via-slate-900 dark:to-slate-900 border-2 border-amber-400/60 dark:border-amber-700/60 p-4 sm:p-5 shadow-sm space-y-3.5 font-sans">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[11px] font-bold mb-0.5">${t('plan_review_day_badge', 'يوم المراجعة')}</span>
+              <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">${t('plan_review_day_title', 'مراجعة ما تم حفظه منذ المراجعة السابقة')}</h3>
+            </div>
+          </div>
+          <button type="button" onclick="toggleEditHifzPlan(true)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
+            ${t('plan_edit_btn', 'تعديل الخطة')}
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          ${pagesHtml}
+        </div>
+
+        ${assignment.isReviewDoneToday ? `
+          <div class="p-3 rounded-2xl bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+            <span>${t('plan_review_done_msg', 'ما شاء الله! أتممت مراجعة اليوم')}</span>
+          </div>
+        ` : (assignment.reviewPages.length > 0 ? `
+          <button type="button" onclick="completeTodayPlanReview()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm transition active:scale-95">
+            ${t('plan_mark_review_done_btn', 'تمت مراجعة اليوم ✓')}
+          </button>
+        ` : '')}
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  // Memorization Day
+  if (assignment.isDoneToday) {
+    const doneLabels = (assignment.completedToday || []).map(item => {
+      if (typeof item === 'object' && item.page) {
+        return `${t('page', 'صفحة')} ${formatStdNum(item.page)} (${t('plan_part_label', 'الجزء')} ${formatStdNum(item.part)}/${formatStdNum(item.totalParts)})`;
+      }
+      return `${t('page', 'صفحة')} ${formatStdNum(item)}`;
+    }).join(' • ');
+
+    container.innerHTML = `
+      <div class="rounded-3xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-400/70 dark:border-emerald-800 p-4 sm:p-5 shadow-sm space-y-2.5 font-sans">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h3 class="font-bold text-emerald-950 dark:text-emerald-100 text-sm sm:text-base">${t('plan_done_today_msg', 'ما شاء الله! أتممت ورد الحفظ لهذا اليوم')}</h3>
+              <p class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">${doneLabels}</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleEditHifzPlan(true)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">
+            ${t('plan_edit_btn', 'تعديل الخطة')}
+          </button>
+        </div>
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  if (assignment.isPlanFinished) {
+    container.innerHTML = `
+      <div class="rounded-3xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-400 dark:border-emerald-800 p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3 font-sans">
+        <span class="text-sm font-bold text-emerald-900 dark:text-emerald-200">${t('khatm_congrats', 'ما شاء الله! أتممت حفظ جميع الصفحات من نقطة البداية حتى نهاية المصحف 🎉')}</span>
+        <button type="button" onclick="toggleEditHifzPlan(true)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">${t('plan_edit_btn', 'تعديل الخطة')}</button>
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  const pagesCardsHtml = assignment.pages.map(p => {
+    const surahs = getSurahsForPage(p);
+    const juz = getJuzForPage(p);
+    const partBadge = assignment.isFractional
+      ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-bold">${t('plan_part_label', 'الجزء')} ${formatStdNum(assignment.partIndex)}/${formatStdNum(assignment.totalParts)}</span>`
+      : '';
+    return `
+      <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base font-black text-emerald-800 dark:text-emerald-300">${t('page', 'صفحة')} ${formatStdNum(p)}</span>
+            ${partBadge}
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-quran">${surahs} • ${t('juz', 'الجزء')} ${formatStdNum(juz)}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openPagePreview(${p})" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 active:scale-95">
+            <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>${t('mushaf', 'المصحف')}</span>
+          </button>
+          <button type="button" onclick="startTamkeenForPage(${p})" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300/70 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5 active:scale-95">
+            <i data-lucide="brain" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>${t('test_me', 'اختبرني')}</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500/40 dark:border-emerald-700/60 p-4 sm:p-5 shadow-sm space-y-3.5 font-sans">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="bookmark" class="w-5 h-5"></i>
+          </span>
+          <div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">${t('plan_today_memorize', 'ورد الحفظ اليوم')}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${formatStdNum(assignment.plan.pagesPerDay)} ${t('pages_per_day', 'صفحة/يوم')}</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleEditHifzPlan(true)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition active:scale-95">
+          ${t('plan_edit_btn', 'تعديل الخطة')}
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        ${pagesCardsHtml}
+      </div>
+
+      <button type="button" onclick="completeTodayHifzAssignment()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition active:scale-95">
+        ${t('plan_mark_done_btn', 'تم حفظ ورد اليوم ✓')}
+      </button>
+    </div>
+  `;
+  lucide.createIcons();
+}
+
+function renderTodaySummary() {
+  const el = document.getElementById('todaySummaryCard');
+  if (!el) return;
+  const streak = typeof getStreak === 'function' ? getStreak() : 0;
+  const { totalDueCount } = (typeof getDueReviewSurahs === 'function') ? getDueReviewSurahs() : { totalDueCount: 0 };
+  const todayPages = (state.log && state.log[todayStr()]) || 0;
+  const assignment = (typeof getTodayHifzAssignment === 'function') ? getTodayHifzAssignment() : { enabled: false };
+
+  let planLine = `🔥 ${formatStdNum(streak)} ${t('days_streak', 'يوم')} • ${formatStdNum(todayPages)} ${t('pages_unit', 'صفحة')}`;
+  if (assignment.enabled) {
+    if (assignment.isReviewDay) {
+      planLine = `${t('plan_review_day_badge', 'يوم المراجعة')} (${formatStdNum(assignment.reviewPages.length)} ${t('pages_unit', 'صفحة')})`;
+    } else if (assignment.isDoneToday) {
+      planLine = `${t('plan_done_today_msg', 'أتممت ورد اليوم ✓')}`;
+    } else if (assignment.pages && assignment.pages.length > 0) {
+      const pList = assignment.pages.map(p => formatStdNum(p)).join(', ');
+      planLine = `${t('plan_today_memorize', 'ورد الحفظ اليوم')}: ${t('page', 'صفحة')} ${pList}`;
+    }
+  }
+
+  el.innerHTML = `
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">${t('today_summary_title', 'وردك وخطة اليوم')}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${planLine}</p>
+          </div>
+        </div>
+        ${totalDueCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-xs font-bold">${formatStdNum(totalDueCount)}</span>` : ''}
+      </div>
+      <button type="button" onclick="switchMode('today', true)"
+        class="w-full min-h-[42px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold transition active:scale-95 flex items-center justify-center gap-2 shadow-sm">
+        <i data-lucide="flame" class="w-4 h-4 text-gold-300"></i>
+        <span>${t('open_today_plan', 'فتح خطة اليوم والورد')}</span>
+      </button>
+    </div>
+  `;
+  if (window.lucide) lucide.createIcons();
+}
+
 function renderAll() {
   updateMetrics();
+  renderTodaySummary();
+  renderTodayHifzPlan();
   renderPlanner();
   renderDailyWard();
   updateMistakesBadge();
   updateMobileNavBadges();
-  if (state.activeView === 'surah') renderSurahs();
+  if (state.activeView === 'today') { renderTodayHifzPlan(); renderPlanner(); renderDailyWard(); }
+  else if (state.activeView === 'surah') renderSurahs();
   else if (state.activeView === 'page') renderPages();
   else if (state.activeView === 'tamkeen') renderTamkeenQuiz();
   else renderJuz();
@@ -2179,16 +2651,19 @@ function renderAll() {
 function switchMode(mode, shouldScroll = true) {
   if (typeof triggerHaptic === 'function') triggerHaptic('light');
   state.activeView = mode;
+  const tabToday = document.getElementById('tabModeToday');
   const tabSurah = document.getElementById('tabModeSurah');
   const tabPage = document.getElementById('tabModePage');
   const tabJuz = document.getElementById('tabModeJuz');
   const tabTamkeen = document.getElementById('tabModeTamkeen');
+  const viewToday = document.getElementById('viewToday');
   const viewSurahs = document.getElementById('viewSurahs');
   const viewPages = document.getElementById('viewPages');
   const viewJuz = document.getElementById('viewJuz');
   const viewTamkeen = document.getElementById('viewTamkeen');
 
   const mobileTabs = {
+    today: document.getElementById('mobileTabToday'),
     surah: document.getElementById('mobileTabSurah'),
     page: document.getElementById('mobileTabPage'),
     juz: document.getElementById('mobileTabJuz'),
@@ -2198,7 +2673,7 @@ function switchMode(mode, shouldScroll = true) {
   const activeClasses = ['bg-white', 'dark:bg-slate-900', 'text-emerald-800', 'dark:text-emerald-300', 'shadow-sm', 'font-bold'];
   const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'font-semibold'];
 
-  [tabSurah, tabPage, tabJuz, tabTamkeen].forEach(tab => {
+  [tabToday, tabSurah, tabPage, tabJuz, tabTamkeen].forEach(tab => {
     if (tab) {
       tab.classList.remove(...activeClasses);
       tab.classList.add(...inactiveClasses);
@@ -2215,12 +2690,26 @@ function switchMode(mode, shouldScroll = true) {
     }
   });
 
+  if (viewToday) viewToday.classList.add('hidden');
   if (viewSurahs) viewSurahs.classList.add('hidden');
   if (viewPages) viewPages.classList.add('hidden');
   if (viewJuz) viewJuz.classList.add('hidden');
   if (viewTamkeen) viewTamkeen.classList.add('hidden');
 
-  if (mode === 'surah') {
+  if (mode === 'today') {
+    if (tabToday) {
+      tabToday.classList.add(...activeClasses);
+      tabToday.classList.remove(...inactiveClasses);
+    }
+    if (mobileTabs.today) {
+      mobileTabs.today.classList.add(...mobileActiveClasses);
+      mobileTabs.today.classList.remove(...mobileInactiveClasses);
+    }
+    if (viewToday) viewToday.classList.remove('hidden');
+    renderTodayHifzPlan();
+    renderPlanner();
+    renderDailyWard();
+  } else if (mode === 'surah') {
     if (tabSurah) {
       tabSurah.classList.add(...activeClasses);
       tabSurah.classList.remove(...inactiveClasses);
@@ -2269,7 +2758,7 @@ function switchMode(mode, shouldScroll = true) {
   }
 
   if (shouldScroll) {
-    const targetSection = (mode === 'surah') ? viewSurahs : (mode === 'page') ? viewPages : (mode === 'juz') ? viewJuz : viewTamkeen;
+    const targetSection = (mode === 'today') ? viewToday : (mode === 'surah') ? viewSurahs : (mode === 'page') ? viewPages : (mode === 'juz') ? viewJuz : viewTamkeen;
     if (targetSection) {
       const header = document.querySelector('header');
       const headerHeight = header ? header.offsetHeight : 64;
@@ -2420,22 +2909,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadTamkeenStats();
 
+  const tabToday = document.getElementById('tabModeToday');
   const tabSurah = document.getElementById('tabModeSurah');
   const tabPage = document.getElementById('tabModePage');
   const tabJuz = document.getElementById('tabModeJuz');
   const tabTamkeen = document.getElementById('tabModeTamkeen');
 
+  if (tabToday) tabToday.addEventListener('click', () => switchMode('today', true));
   if (tabSurah) tabSurah.addEventListener('click', () => switchMode('surah', true));
   if (tabPage) tabPage.addEventListener('click', () => switchMode('page', true));
   if (tabJuz) tabJuz.addEventListener('click', () => switchMode('juz', true));
   if (tabTamkeen) tabTamkeen.addEventListener('click', () => switchMode('tamkeen', true));
 
   const mobileTabs = {
+    today: document.getElementById('mobileTabToday'),
     surah: document.getElementById('mobileTabSurah'),
     page: document.getElementById('mobileTabPage'),
     juz: document.getElementById('mobileTabJuz'),
     tamkeen: document.getElementById('mobileTabTamkeen'),
   };
+
+  if (mobileTabs.today) mobileTabs.today.addEventListener('click', () => switchMode('today', true));
 
   if (mobileTabs.surah) mobileTabs.surah.addEventListener('click', () => switchMode('surah', true));
   if (mobileTabs.page) mobileTabs.page.addEventListener('click', () => switchMode('page', true));
@@ -2481,6 +2975,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // 1. Reset all state properties completely as if accessing for the very first time
       state.memorizedPages = {};
       state.memorizedSurahs = {};
+      state.surahSnapshots = {};
       state.reviews = {};
       state.log = {};
       state.goal = 0;
@@ -2502,6 +2997,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.reminderSettings = { enabled: false, time: '20:00', lastNotifiedDate: '' };
       state.mistakesNotebook = [];
       state.dailyWardCompleted = {};
+      state.hifzPlan = normalizeHifzPlan(null);
 
       // 2. Reset Tamkeen stats and session questions
       if (typeof tamkeenState !== 'undefined') {
@@ -2532,7 +3028,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const studentInput = document.getElementById('studentNameInput');
       if (studentInput) studentInput.value = '';
 
-      const searchInput = document.getElementById('searchSurah');
+      const searchInput = document.getElementById('globalSearchInput');
       if (searchInput) searchInput.value = '';
 
       const filterSelect = document.getElementById('filterStatusSelect');
@@ -2584,6 +3080,7 @@ document.addEventListener('DOMContentLoaded', () => {
       recoveryMode: state.recoveryMode || 'auto',
       mistakesNotebook: state.mistakesNotebook || [],
       dailyWardCompleted: state.dailyWardCompleted || {},
+      hifzPlan: state.hifzPlan || {},
       reminderSettings: state.reminderSettings || { enabled: false, time: '20:00', lastNotifiedDate: null },
       exportedAt: new Date().toISOString()
     }, null, 2);
@@ -2629,6 +3126,8 @@ document.addEventListener('DOMContentLoaded', () => {
         recoveryMode: state.recoveryMode || 'auto',
         lastAwardedMilestone: state.lastAwardedMilestone || 0,
         mistakesNotebook: state.mistakesNotebook || [],
+        dailyWardCompleted: state.dailyWardCompleted || {},
+        hifzPlan: state.hifzPlan || {},
         reminderSettings: state.reminderSettings || { enabled: false, time: '09:00', lastNotifiedDate: null },
         exportedAt: new Date().toISOString()
       }, null, 2));
@@ -2656,7 +3155,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.surahSnapshots = parsed.surahSnapshots || {};
             state.reviews = parsed.reviews || {};
             state.log = parsed.log || {};
-            state.goal = parseInt(parsed.goal) || 0;
+            state.goal = Math.min(604, Math.max(0, Math.round((parseFloat(parsed.goal) || 0) * 100) / 100));
             state.studyDays = Math.min(7, Math.max(1, parseInt(parsed.studyDays) || 7));
             state.ayahs = parsed.ayahs || {};
             state.reviewDays = Array.isArray(parsed.reviewDays) ? parsed.reviewDays : [];
@@ -2668,6 +3167,8 @@ document.addEventListener('DOMContentLoaded', () => {
             state.recoveryMode = parsed.recoveryMode === 'manual' ? 'manual' : 'auto';
             state.lastAwardedMilestone = typeof parsed.lastAwardedMilestone === 'number' ? parsed.lastAwardedMilestone : 0;
             state.mistakesNotebook = Array.isArray(parsed.mistakesNotebook) ? parsed.mistakesNotebook : (state.mistakesNotebook || []);
+            state.dailyWardCompleted = parsed.dailyWardCompleted || {};
+            state.hifzPlan = normalizeHifzPlan(parsed.hifzPlan);
             if (parsed.reminderSettings) state.reminderSettings = parsed.reminderSettings;
             syncCount();
             saveState();
@@ -2865,6 +3366,19 @@ document.addEventListener('DOMContentLoaded', () => {
   initPageReciterSelect();
 
   const resetTamkeenModal = document.getElementById('resetTamkeenConfirmModal');
+  const mobileMenuModal = document.getElementById('mobileMenuModal');
+  const btnMobileMenu = document.getElementById('btnMobileMenu');
+  const btnCloseMobileMenu = document.getElementById('btnCloseMobileMenu');
+
+  if (btnMobileMenu && mobileMenuModal) {
+    btnMobileMenu.addEventListener('click', () => {
+      mobileMenuModal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+  }
+  if (btnCloseMobileMenu && mobileMenuModal) {
+    btnCloseMobileMenu.addEventListener('click', () => mobileMenuModal.classList.add('hidden'));
+  }
 
   window.addEventListener('click', (e) => {
     if (e.target === backupModal) backupModal.classList.add('hidden');
@@ -2873,6 +3387,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === aboutModal) aboutModal.classList.add('hidden');
     if (e.target === resetTamkeenModal) closeResetTamkeenModal();
     if (e.target === mistakesModal) closeMistakesModal();
+    if (e.target === mobileMenuModal) mobileMenuModal.classList.add('hidden');
     const previewModal = document.getElementById('pagePreviewModal');
     if (previewModal && e.target === previewModal) closePagePreview();
   });
@@ -2932,15 +3447,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. If any other open modal is active, close it and stay in the app at current scroll position
     const otherModals = [
+      document.getElementById('appConfirmModal'),
+      document.getElementById('mobileMenuModal'),
       document.getElementById('aboutAppModal'),
-      document.getElementById('mistakesNotebookModal'),
+      document.getElementById('mistakesModal'),
       document.getElementById('backupModal'),
-      document.getElementById('resetConfirmModal')
+      document.getElementById('resetConfirmModal'),
+      document.getElementById('achievementModal'),
+      document.getElementById('installAppModal'),
+      document.getElementById('resetTamkeenConfirmModal')
     ];
     const openModal = otherModals.find(m => m && !m.classList.contains('hidden'));
     if (openModal) {
       openModal.classList.add('hidden');
-      if (typeof stopRecitationAudio === 'function') stopRecitationAudio();
+      if (typeof stopPageAudio === 'function') stopPageAudio();
       isGuarded = false;
       pushGuard();
 

@@ -61,15 +61,40 @@ html.sepia-mode header {
   border-bottom-color: #e8ddc7 !important;
 }
 
-html.sepia-mode .bg-white {
+html.sepia-mode .bg-white,
+html.sepia-mode .bg-white\/95 {
   background-color: #f5eedc !important;
   border-color: #e7dac2 !important;
   color: #382c1e !important;
 }
 
-html.sepia-mode .bg-slate-50 {
+html.sepia-mode .bg-slate-50,
+html.sepia-mode .bg-slate-50\/90 {
   background-color: #eee4ce !important;
   border-color: #decfae !important;
+}
+
+html.sepia-mode .bg-slate-100,
+html.sepia-mode .bg-slate-100\/80,
+html.sepia-mode .bg-slate-100\/90 {
+  background-color: #eae0c9 !important;
+  border-color: #d8c8a8 !important;
+}
+
+html.sepia-mode .bg-slate-200,
+html.sepia-mode .bg-slate-200\/80 {
+  background-color: #e2d5b8 !important;
+  border-color: #d1c09b !important;
+}
+
+html.sepia-mode .border-slate-200,
+html.sepia-mode .border-slate-100 {
+  border-color: #e2d4b7 !important;
+}
+
+html.sepia-mode .bg-emerald-50,
+html.sepia-mode .bg-emerald-50\/80 {
+  background-color: #eaf2e3 !important;
 }
 
 html.sepia-mode .text-slate-900,

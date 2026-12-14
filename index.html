@@ -107,19 +107,19 @@
   <header
     class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-emerald-900/10 dark:border-emerald-500/15 shadow-sm">
     <div
-      class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 sm:gap-2">
+      class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2">
 
       <div id="btnHeaderScrollTop" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" role="button" tabindex="0"
         title="العودة لأعلى الصفحة" data-i18n-title="scroll_top_title"
-        class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 cursor-pointer select-none group transition-transform active:scale-95">
+        class="flex items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer select-none group transition-transform active:scale-95">
         <div
-          class="w-7 h-7 min-[380px]:w-8 min-[380px]:h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-700 flex items-center justify-center text-gold-400 shadow-md shadow-emerald-950/20 border border-gold-500/30 shrink-0 group-hover:scale-105 transition-transform">
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-700 flex items-center justify-center text-gold-400 shadow-md shadow-emerald-950/20 border border-gold-500/30 shrink-0 group-hover:scale-105 transition-transform">
           <i data-lucide="book-open-check"
-            class="w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4 sm:w-5 sm:h-5 stroke-[2.2]"></i>
+            class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]"></i>
         </div>
         <div class="flex items-center gap-1.5">
           <h1 data-i18n="brand_title"
-            class="text-xs min-[360px]:text-sm sm:text-base md:text-xl font-black tracking-tight text-emerald-950 dark:text-emerald-100 whitespace-nowrap leading-tight group-hover:text-emerald-700 dark:group-hover:text-gold-300 transition-colors">
+            class="text-base sm:text-base md:text-xl font-black tracking-tight text-emerald-950 dark:text-emerald-100 whitespace-nowrap leading-tight group-hover:text-emerald-700 dark:group-hover:text-gold-300 transition-colors">
             إرتَقِ بالقرآن
           </h1>
           <span data-i18n="page_count_badge"
@@ -129,10 +129,10 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <!-- Language Switcher Button Group: Arabic / English / Italian -->
+      <div class="flex items-center gap-1.5 sm:gap-1.5 shrink-0">
+        <!-- Language Switcher Button Group: Desktop / Tablet (in Mobile Menu on phones) -->
         <div id="langSelectorGroup"
-          class="flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-xs text-xs font-bold shrink-0"
+          class="hidden sm:flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-xs text-xs font-bold shrink-0"
           role="group" aria-label="Language selection">
           <button type="button" data-lang-btn="ar" onclick="setAppLanguage('ar')"
             class="lang-btn px-2 sm:px-2.5 py-1 rounded-lg transition-all text-[11px] leading-tight font-bold bg-emerald-700 text-white shadow-xs"
@@ -159,21 +159,21 @@
         </button>
 
         <button id="btnInstallApp"
-          class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm shadow-emerald-900/30 transition active:scale-95 flex items-center gap-1 shrink-0 animate-pulse"
+          class="min-h-[40px] sm:min-h-0 px-2.5 py-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm shadow-emerald-900/30 transition active:scale-95 flex items-center gap-1 shrink-0 animate-pulse"
           title="تثبيت التطبيق على الشاشة الرئيسية" data-i18n-title="install_title">
           <i data-lucide="smartphone" class="w-4 h-4 text-gold-300 shrink-0"></i>
           <span id="installBtnText" data-i18n="install" class="hidden min-[480px]:inline">تثبيت</span>
         </button>
 
         <button id="btnShareCard"
-          class="hidden min-[340px]:flex p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-gold-950/50 dark:hover:bg-gold-900 text-gold-800 dark:text-gold-300 border border-gold-300/80 dark:border-gold-800 transition shadow-xs active:scale-95 items-center gap-1"
+          class="hidden sm:flex p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-gold-950/50 dark:hover:bg-gold-900 text-gold-800 dark:text-gold-300 border border-gold-300/80 dark:border-gold-800 transition shadow-xs active:scale-95 items-center gap-1"
           title="عرض بطاقة الإنجاز" data-i18n-title="share_card_title">
           <i data-lucide="award" class="w-4 h-4 text-gold-600 dark:text-gold-400 shrink-0"></i>
           <span data-i18n="share_card" class="hidden md:inline">بطاقة الإنجاز</span>
         </button>
 
         <button id="btnHeaderMistakes"
-          class="relative p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/70 text-rose-800 dark:text-rose-300 border border-rose-300/80 dark:border-rose-800 transition shadow-xs active:scale-95 flex items-center gap-1"
+          class="relative min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/70 text-rose-800 dark:text-rose-300 border border-rose-300/80 dark:border-rose-800 transition shadow-xs active:scale-95 flex items-center justify-center gap-1"
           title="دفتر التثبيت وسجل الأخطاء" data-i18n-title="mistakes_title">
           <i data-lucide="book-marked" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0"></i>
           <span data-i18n="mistakes_notebook" class="hidden md:inline">دفتر التثبيت</span>
@@ -182,24 +182,30 @@
         </button>
 
         <button id="btnAboutModal"
-          class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800 transition shadow-xs active:scale-95 flex items-center gap-1"
+          class="hidden sm:flex p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800 transition shadow-xs active:scale-95 items-center gap-1"
           title="عن التطبيق ودليل المستخدم" data-i18n-title="about_app_title">
           <i data-lucide="help-circle" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
           <span data-i18n="about_app" class="hidden md:inline">عن التطبيق</span>
         </button>
 
         <button id="btnThemeToggle"
-          class="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition active:scale-95 flex items-center justify-center"
+          class="hidden sm:flex p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition active:scale-95 items-center justify-center"
           title="تبديل النمط" data-i18n-title="theme_toggle_title">
           <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
           <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-gold-400"></i>
+        </button>
+
+        <button id="btnMobileMenu" type="button"
+          class="sm:hidden min-h-[40px] min-w-[40px] p-2 rounded-xl text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition active:scale-95 flex items-center justify-center"
+          aria-label="Menu">
+          <i data-lucide="sliders" class="w-4 h-4"></i>
         </button>
       </div>
 
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 space-y-4 sm:space-y-5">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
     <!-- New User Tutorial Reminder Banner -->
     <div id="newUserTutorialReminder"
@@ -400,9 +406,9 @@
         </div>
       </div>
 
-      <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+      <div class="lg:col-span-4 flex flex-col justify-between gap-3.5">
         <div
-          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm relative overflow-hidden">
+          class="hidden lg:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm relative overflow-hidden">
           <div class="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-400 mb-1.5">
             <span
               class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
@@ -419,12 +425,12 @@
             الترمذي وأبو داود</div>
         </div>
 
-        <div id="plannerCard"
-          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3 font-sans">
+        <div id="todaySummaryCard"
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-sm font-sans">
         </div>
 
         <div
-          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-xs space-y-2">
+          class="hidden sm:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-xs space-y-2">
           <div class="flex items-center justify-center text-xs">
             <button id="btnResetConfirm"
               class="flex items-center gap-1.5 text-rose-500 hover:text-rose-600 dark:text-rose-400 text-xs font-semibold hover:underline transition py-0.5">
@@ -446,15 +452,15 @@
 
     </div>
 
-    <!-- Smart Daily Review Ward Container -->
-    <div id="dailyWardContainer" class="transition-all duration-300">
-      <div id="dailyWardCard"></div>
-    </div>
-
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pt-1">
-      <div class="w-full lg:w-auto">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+      <div class="hidden md:block w-full lg:w-auto">
         <div
-          class="grid grid-cols-4 items-center gap-1 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-300/40 dark:border-slate-700/50 shadow-inner font-sans w-full">
+          class="grid grid-cols-5 items-center gap-1 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-300/40 dark:border-slate-700/50 shadow-inner font-sans w-full">
+          <button id="tabModeToday"
+            class="tab-btn flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 shrink-0"></i>
+            <span data-i18n="tab_today">اليوم</span>
+          </button>
           <button id="tabModeSurah"
             class="tab-btn flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-sm text-center whitespace-nowrap">
             <i data-lucide="book-open" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
@@ -483,16 +489,16 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 font-sans w-full md:w-auto">
+      <div class="flex items-center gap-2.5 font-sans w-full md:w-auto">
         <div class="relative flex-1 md:w-64">
-          <i data-lucide="search" class="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <i data-lucide="search" class="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
           <input type="text" id="globalSearchInput" placeholder="ابحث باسم السورة، رقمها، الصفحة..."
             data-i18n-placeholder="search_placeholder"
-            class="w-full ps-9 pe-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-slate-800 dark:text-slate-100 placeholder-slate-400 shadow-sm transition">
+            class="w-full min-h-[44px] ps-10 pe-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-slate-800 dark:text-slate-100 placeholder-slate-400 shadow-sm transition">
         </div>
 
         <select id="filterStatusSelect"
-          class="py-2 px-3 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-slate-800 dark:text-slate-100 shadow-sm cursor-pointer font-medium shrink-0">
+          class="min-h-[44px] py-2.5 px-3.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-slate-800 dark:text-slate-100 shadow-sm cursor-pointer font-medium shrink-0">
           <option value="all" data-i18n="filter_show_all">عرض الكل</option>
           <option value="memorized" data-i18n="filter_memorized_only">المحفوظ فقط</option>
           <option value="unmemorized" data-i18n="filter_unmemorized_only">غير المحفوظ</option>
@@ -601,6 +607,19 @@
       </div>
 
       <div id="pageGridContainer" class="space-y-4 font-sans"></div>
+    </section>
+
+    <section id="viewToday" class="hidden space-y-4 transition-all duration-300">
+      <!-- Structured Daily Hifz Plan Card -->
+      <div id="todayHifzPlanCard"></div>
+      <!-- Smart Daily Review Ward Container -->
+      <div id="dailyWardContainer" class="transition-all duration-300">
+        <div id="dailyWardCard"></div>
+      </div>
+      <!-- Streak, Goal & Weekly Review Planner -->
+      <div id="plannerCard"
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3 font-sans">
+      </div>
     </section>
 
     <section id="viewJuz" class="hidden transition-all duration-300">
@@ -758,7 +777,13 @@
   <!-- Modern Floating Mobile Bottom Navigation Bar (Hidden on md and larger) -->
   <nav id="mobileBottomNav"
     class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] px-2 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] transition-all duration-300">
-    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto text-center font-sans">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center font-sans">
+      <button id="mobileTabToday" onclick="switchMode('today', true)" type="button"
+        class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer relative">
+        <i data-lucide="calendar-check" class="w-5 h-5 mb-0.5 text-emerald-600 dark:text-emerald-400"></i>
+        <span data-i18n="mobile_today">اليوم</span>
+      </button>
+
       <button id="mobileTabSurah" onclick="switchMode('surah', true)" type="button"
         class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 shadow-xs cursor-pointer">
         <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
@@ -787,6 +812,88 @@
       </button>
     </div>
   </nav>
+
+  <div id="mobileMenuModal"
+    class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 mobile-bottom-sheet">
+    <div
+      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 font-sans">
+      <div class="drag-handle-pill sm:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+          <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
+          <span>الإعدادات والأدوات</span>
+        </h3>
+        <button id="btnCloseMobileMenu" type="button"
+          class="min-h-[38px] min-w-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition active:scale-95">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button type="button" data-lang-btn="ar" onclick="setAppLanguage('ar')"
+            class="lang-btn min-h-[42px] rounded-xl text-xs font-bold transition-all bg-emerald-700 text-white shadow-xs">
+            عربي
+          </button>
+          <button type="button" data-lang-btn="en" onclick="setAppLanguage('en')"
+            class="lang-btn min-h-[42px] rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 transition-all">
+            English
+          </button>
+          <button type="button" data-lang-btn="it" onclick="setAppLanguage('it')"
+            class="lang-btn min-h-[42px] rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 transition-all">
+            Italiano
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+        <button type="button" onclick="document.getElementById('btnThemeToggle').click();"
+          class="min-h-[46px] px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2 transition active:scale-95">
+          <i data-lucide="palette" class="w-4 h-4 text-emerald-600 dark:text-gold-400"></i>
+          <span data-i18n="theme_toggle_title">تبديل النمط</span>
+        </button>
+        <button type="button" onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnShareCard').click();"
+          class="min-h-[46px] px-3 py-2.5 rounded-2xl bg-amber-50 dark:bg-gold-950/50 text-gold-800 dark:text-gold-300 border border-gold-300/80 dark:border-gold-800 flex items-center justify-center gap-2 transition active:scale-95">
+          <i data-lucide="award" class="w-4 h-4 text-gold-600 dark:text-gold-400"></i>
+          <span data-i18n="share_card">بطاقة الإنجاز</span>
+        </button>
+        <button type="button" onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnAboutModal').click();"
+          class="min-h-[46px] px-3 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800 flex items-center justify-center gap-2 transition active:scale-95">
+          <i data-lucide="help-circle" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+          <span data-i18n="about_app">عن التطبيق</span>
+        </button>
+        <button type="button" onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnBackupCard').click();"
+          class="min-h-[46px] px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2 transition active:scale-95">
+          <i data-lucide="database" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+          <span data-i18n="backup_restore">نسخ احتياطي</span>
+        </button>
+      </div>
+
+      <button type="button" onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnResetConfirm').click();"
+        class="w-full min-h-[44px] px-3 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+        <span data-i18n="reset_history">تصفير السجل</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="appConfirmModal"
+    class="fixed inset-0 z-[55] hidden bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 mobile-bottom-sheet">
+    <div
+      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 font-sans text-center">
+      <div class="drag-handle-pill sm:hidden"></div>
+      <div class="space-y-1.5">
+        <h3 id="appConfirmTitle" class="font-bold text-slate-900 dark:text-white text-base">تأكيد الإجراء</h3>
+        <p id="appConfirmMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnAppConfirmYes" type="button"
+          class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold active:scale-95 transition">تأكيد</button>
+        <button id="btnAppConfirmCancel" type="button"
+          class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-bold active:scale-95 transition">إلغاء</button>
+      </div>
+    </div>
+  </div>
 
   <div id="exitConfirmModal"
     class="fixed inset-0 z-[60] hidden bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 mobile-bottom-sheet">
@@ -1535,7 +1642,7 @@
       <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-2 -mb-1 sm:hidden"></div>
 
       <!-- Header -->
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
+      <div id="previewHeaderBar" class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0 transition-all">
         <div class="flex items-center gap-2 min-w-0">
           <div
             class="p-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 shrink-0">
@@ -1625,7 +1732,7 @@
 
       <!-- Image Display Area -->
       <div id="previewScrollContainer"
-        class="flex-1 overflow-y-auto p-1.5 sm:p-4 flex flex-col items-center justify-start bg-slate-100/80 dark:bg-slate-950 min-h-[300px] relative">
+        class="flex-1 overflow-y-auto touch-pan-y p-1.5 sm:p-4 flex flex-col items-center justify-start bg-slate-100/80 dark:bg-slate-950 min-h-[300px] relative">
         <div id="previewLoadingSpinner"
           class="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-slate-900/80 z-10">
           <div class="w-9 h-9 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
@@ -1635,7 +1742,8 @@
         <div
           class="my-auto bg-white p-1 sm:p-3 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center max-w-full">
           <img id="previewPageImage" src="" alt="صفحة المصحف"
-            class="max-w-full max-h-[66vh] object-contain rounded-lg bg-white block"
+            onclick="togglePreviewDistractionFree()"
+            class="max-w-full max-h-[66vh] object-contain rounded-lg bg-white block cursor-pointer select-none transition-all duration-200"
             onload="document.getElementById('previewLoadingSpinner').classList.add('hidden'); const sc = document.getElementById('previewScrollContainer'); if (sc) sc.scrollTop = 0;"
             onerror="handlePreviewImageError(this)">
         </div>
@@ -1649,8 +1757,8 @@
       </div>
 
       <!-- Footer / Navigation (In Arabic RTL: Next page on LEFT, Previous page on RIGHT) -->
-      <div
-        class="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800 shrink-0 text-xs">
+      <div id="previewFooterBar"
+        class="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800 shrink-0 text-xs transition-all">
         <!-- Right Button (First in RTL): Previous Page -->
         <button id="btnPrevPageNav" onclick="navigatePreviewPage(-1)"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold transition">

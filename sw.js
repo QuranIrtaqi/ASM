@@ -1,4 +1,5 @@
-const CACHE_NAME = 'irtaqi-cache-v41';
+const CACHE_NAME = 'irtaqi-cache-v42';
+const MUSHAF_CACHE_NAME = 'irtaqi-mushaf-pages-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -31,7 +32,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== MUSHAF_CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -43,6 +44,25 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // The live API is handled by the app itself (localStorage cache + offline bank)
   if (url.hostname === 'api.alquran.cloud') return;
+
+  // Cache-on-view for Mushaf PNG pages so viewed pages work offline
+  if (url.href.includes('Quran-PNG')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(MUSHAF_CACHE_NAME);
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
+        if (res && (res.ok || res.type === 'opaque')) {
+          cache.put(req, res.clone());
+        }
+        return res;
+      } catch (err) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);

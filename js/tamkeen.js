@@ -226,14 +226,16 @@ function toggleTamkeenBlur() {
   if (container) {
     if (tamkeenState.isBlurred) {
       container.classList.add('blur-sm', 'pointer-events-none');
+      container.querySelectorAll('button').forEach(b => { b.tabIndex = -1; });
       if (txt) txt.textContent = typeof t === 'function' ? t('tamkeen_show_options', 'إظهار الخيارات للتحديد') : 'إظهار الخيارات للتحديد';
     } else {
       container.classList.remove('blur-sm', 'pointer-events-none');
+      container.querySelectorAll('button').forEach(b => { b.tabIndex = 0; });
       if (txt) txt.textContent = typeof t === 'function' ? t('tamkeen_hide_options', 'إخفاء للتسميع غيباً أولاً') : 'إخفاء للتسميع غيباً أولاً';
     }
   }
   if (btn) {
-    const icon = btn.querySelector('i');
+    const icon = btn.querySelector('[data-lucide]');
     if (icon) {
       icon.setAttribute('data-lucide', tamkeenState.isBlurred ? 'eye' : 'eye-off');
       lucide.createIcons();
@@ -441,7 +443,7 @@ async function generateDynamicTamkeenQuestion(mode, scope) {
   const meta = SURAHS.find(s => s.id === chosenSurahId) || { id: chosenSurahId, name: chosenSurahData.name, ayahs: chosenSurahData.ayahs.length, juz: 1 };
 
   // Select an ayah from eligible indices, avoiding recent repeats
-  let freshIndices = chosenEligibleIndices.filter(idx => !TAMKEEN_RECENT_QUESTIONS.includes(`${effectiveMode}_${chosenSurahId}_${idx + 1}`));
+  let freshIndices = chosenEligibleIndices.filter(idx => !TAMKEEN_RECENT_QUESTIONS.includes(`${effectiveMode}_${chosenSurahId}_${idx + 1}_`));
   if (freshIndices.length === 0) freshIndices = chosenEligibleIndices;
   const idx = freshIndices[Math.floor(Math.random() * freshIndices.length)];
 
@@ -485,7 +487,7 @@ async function generateDynamicTamkeenQuestion(mode, scope) {
       surahId: chosenSurahId,
       surahName: meta.name,
       ayahNum: idx + 1,
-      globalAyahNum: (chosenSurahData.ayahs[idx] && chosenSurahData.ayahs[idx].number) || getGlobalAyahNumber(chosenSurahId, idx + 1),
+      globalAyahNum: (chosenSurahData.ayahs[idx] && chosenSurahData.ayahs[idx].number) || null,
       page: ayahPage,
       juz: ayahJuz,
       prompt: `ما هي الآية الكريمة التي تلي هذه الآية مباشرة في سورة «${meta.name}» (صفحة ${formatStdNum(ayahPage)})؟`,
@@ -509,7 +511,7 @@ async function generateDynamicTamkeenQuestion(mode, scope) {
     surahId: chosenSurahId,
     surahName: meta.name,
     ayahNum: idx + 1,
-    globalAyahNum: (chosenSurahData.ayahs[idx] && chosenSurahData.ayahs[idx].number) || getGlobalAyahNumber(chosenSurahId, idx + 1),
+    globalAyahNum: (chosenSurahData.ayahs[idx] && chosenSurahData.ayahs[idx].number) || null,
     page: ayahPage,
     juz: ayahJuz,
     prompt: 'في أي سورة كريمة وردت هذه الآية المباركة؟',
@@ -777,7 +779,7 @@ function renderTamkeenQuiz() {
     }
 
     return `
-      <button onclick="handleTamkeenChoice(${idx})" ${tamkeenState.isAnswered ? 'disabled' : ''} class="${btnClasses}">
+      <button onclick="handleTamkeenChoice(${idx})" ${tamkeenState.isAnswered ? 'disabled' : ''} ${tamkeenState.isBlurred && !tamkeenState.isAnswered ? 'tabindex="-1"' : ''} class="${btnClasses}">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
           <span class="${badgeClasses}">${letters[idx]}</span>
           <span class="${isNextAyah ? 'font-quran text-xs sm:text-sm leading-relaxed' : 'font-sans'} break-words">${opt}</span>

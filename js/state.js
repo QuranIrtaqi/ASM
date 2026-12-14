@@ -42,7 +42,16 @@ let state = {
   lastAwardedMilestone: 0,
   reminderSettings: { enabled: false, time: '20:00', lastNotifiedDate: '' },
   mistakesNotebook: [],
-  dailyWardCompleted: {}
+  dailyWardCompleted: {},
+  hifzPlan: {
+    enabled: false,
+    startPage: 1,
+    pagesPerDay: 1,
+    startDate: '',
+    partialProgress: {},
+    dailyCompletions: {},
+    reviewCheckpoints: {}
+  }
 };
 
 function normAr(str) {
@@ -71,7 +80,7 @@ function loadState() {
       state.surahSnapshots = parsed.surahSnapshots || {};
       state.reviews = parsed.reviews || {};
       state.log = parsed.log || {};
-      state.goal = parseInt(parsed.goal) || 0;
+      state.goal = Math.min(604, Math.max(0, Math.round((parseFloat(parsed.goal) || 0) * 100) / 100));
       state.studyDays = Math.min(7, Math.max(1, parseInt(parsed.studyDays) || 7));
       state.ayahs = parsed.ayahs || {};
       state.reviewDays = Array.isArray(parsed.reviewDays) ? parsed.reviewDays.filter(n => Number.isInteger(n) && n >= 0 && n <= 6) : (Number.isInteger(parsed.reviewDay) && parsed.reviewDay >= 0 ? [parsed.reviewDay] : []);
@@ -85,6 +94,7 @@ function loadState() {
       state.reminderSettings = parsed.reminderSettings || { enabled: false, time: '20:00', lastNotifiedDate: '' };
       state.mistakesNotebook = Array.isArray(parsed.mistakesNotebook) ? parsed.mistakesNotebook : [];
       state.dailyWardCompleted = parsed.dailyWardCompleted || {};
+      state.hifzPlan = normalizeHifzPlan(parsed.hifzPlan);
       state.autoSync = true;
     }
   } catch (err) {
@@ -144,6 +154,7 @@ function saveState() {
       reminderSettings: state.reminderSettings || { enabled: false, time: '20:00', lastNotifiedDate: '' },
       mistakesNotebook: state.mistakesNotebook || [],
       dailyWardCompleted: state.dailyWardCompleted || {},
+      hifzPlan: state.hifzPlan || normalizeHifzPlan(null),
       autoSync: state.autoSync
     }));
   } catch (err) {
@@ -442,24 +453,34 @@ function toggleSurah(surahId, options = {}) {
       } else {
         // No snapshot recorded (e.g. legacy completion):
         const totalPages = (s.endPage - s.startPage + 1);
-        let shouldClearPages = true;
-        if (totalPages > 1 && !options.silent && !options.isUndo) {
-          shouldClearPages = confirm(
-            `هل ترغب في إلغاء حفظ صفحات سورة ${s.name} (${formatStdNum(s.startPage)} - ${formatStdNum(s.endPage)}) أيضاً؟\n\n` +
-            `• اضغط (موافق) لحذف حفظ صفحات السورة.\n` +
-            `• اضغط (إلغاء الأمر) لإبقاء الصفحات وحذف علامة إتمام السورة فقط.`
-          );
-        }
-        if (shouldClearPages) {
-          for (let p = s.startPage; p <= s.endPage; p++) {
-            const otherSurahsOnPage = SURAHS.filter(x => x.id !== surahId && p >= x.startPage && p <= x.endPage);
-            const otherDone = otherSurahsOnPage.length > 0 && otherSurahsOnPage.every(x => state.memorizedSurahs[x.id]);
-            if (!otherDone) {
-              delete state.memorizedPages[p];
+        const finalizeLegacyUnmark = (shouldClearPages) => {
+          if (shouldClearPages) {
+            for (let p = s.startPage; p <= s.endPage; p++) {
+              const otherSurahsOnPage = SURAHS.filter(x => x.id !== surahId && p >= x.startPage && p <= x.endPage);
+              const otherDone = otherSurahsOnPage.length > 0 && otherSurahsOnPage.every(x => state.memorizedSurahs[x.id]);
+              if (!otherDone) {
+                delete state.memorizedPages[p];
+              }
             }
           }
+          saveState();
+          if (typeof renderAll === 'function') renderAll();
+          showToast(`تم إلغاء إتمام سورة ${s.name}`);
+        };
+
+        if (totalPages > 1 && !options.silent && !options.isUndo && typeof showConfirmModal === 'function') {
+          showConfirmModal({
+            title: `إلغاء إتمام سورة ${s.name}`,
+            message: `هل ترغب في إلغاء حفظ صفحات سورة ${s.name} (${formatStdNum(s.startPage)} - ${formatStdNum(s.endPage)}) أيضاً؟`,
+            confirmText: 'حذف الصفحات',
+            cancelText: 'إبقاء الصفحات',
+            onConfirm: () => finalizeLegacyUnmark(true),
+            onCancel: () => finalizeLegacyUnmark(false)
+          });
+          return;
         }
-        showToast(`تم إلغاء إتمام سورة ${s.name}`);
+        finalizeLegacyUnmark(true);
+        return;
       }
     } else {
       showToast(`تم إلغاء إتمام سورة ${s.name}`);
@@ -650,7 +671,17 @@ function updateMetrics() {
 }
 
 function setGoal(v) {
-  state.goal = Math.min(604, Math.max(0, parseInt(v) || 0));
+  const num = parseFloat(String(v).replace(',', '.')) || 0;
+  state.goal = Math.min(604, Math.max(0, Math.round(num * 100) / 100));
+  saveState();
+  if (typeof renderPlanner === 'function') renderPlanner();
+}
+
+function setDailyGoal(v) {
+  const num = parseFloat(String(v).replace(',', '.')) || 0;
+  const daily = Math.min(100, Math.max(0, num));
+  const days = state.studyDays || 7;
+  state.goal = Math.min(604, Math.max(0, Math.round(daily * days * 100) / 100));
   saveState();
   if (typeof renderPlanner === 'function') renderPlanner();
 }
@@ -925,8 +956,236 @@ function getStreakMotivator(streak) {
   };
 }
 
+function normalizeHifzPlan(raw) {
+  const p = raw && typeof raw === 'object' ? raw : {};
+  return {
+    enabled: Boolean(p.enabled),
+    startPage: Math.min(604, Math.max(1, parseInt(p.startPage) || 1)),
+    pagesPerDay: Math.min(20, Math.max(0.25, Math.round((parseFloat(p.pagesPerDay) || 1) * 100) / 100)),
+    startDate: typeof p.startDate === 'string' ? p.startDate : '',
+    partialProgress: (p.partialProgress && typeof p.partialProgress === 'object') ? p.partialProgress : {},
+    dailyCompletions: (p.dailyCompletions && typeof p.dailyCompletions === 'object') ? p.dailyCompletions : {},
+    reviewCheckpoints: (p.reviewCheckpoints && typeof p.reviewCheckpoints === 'object') ? p.reviewCheckpoints : {}
+  };
+}
+
+function saveHifzPlan(config) {
+  const cur = normalizeHifzPlan(state.hifzPlan);
+  const next = normalizeHifzPlan({
+    ...cur,
+    ...config,
+    startDate: (config && config.startDate) ? config.startDate : (cur.startDate || todayStr())
+  });
+  state.hifzPlan = next;
+  if (next.enabled && next.pagesPerDay > 0) {
+    const days = state.studyDays || 7;
+    state.goal = Math.min(604, Math.max(0, Math.round(next.pagesPerDay * days * 100) / 100));
+  }
+  saveState();
+  if (typeof renderAll === 'function') renderAll();
+}
+
+function disableHifzPlan() {
+  state.hifzPlan = normalizeHifzPlan({ ...state.hifzPlan, enabled: false });
+  saveState();
+  if (typeof renderAll === 'function') renderAll();
+}
+
+function getTodayHifzAssignment() {
+  const plan = normalizeHifzPlan(state.hifzPlan);
+  if (!plan.enabled) return { enabled: false };
+
+  const t = todayStr();
+  const todayDow = new Date().getDay();
+  const isReviewDay = Array.isArray(state.reviewDays) && state.reviewDays.includes(todayDow);
+
+  if (isReviewDay) {
+    const checkpoints = plan.reviewCheckpoints || {};
+    const prevDates = Object.keys(checkpoints).filter(d => d < t).sort();
+    const prevReviewDate = prevDates.length ? prevDates[prevDates.length - 1] : '';
+
+    const priorReviewedSet = new Set();
+    prevDates.forEach(d => {
+      const cp = checkpoints[d];
+      if (cp && Array.isArray(cp.pages)) {
+        cp.pages.forEach(p => priorReviewedSet.add(Number(p)));
+      }
+    });
+
+    const reviewSet = new Set();
+    Object.keys(plan.dailyCompletions || {}).forEach(d => {
+      if (d > prevReviewDate && d <= t) {
+        (plan.dailyCompletions[d] || []).forEach(p => {
+          const num = typeof p === 'object' ? Number(p.page) : Number(p);
+          if (num >= plan.startPage && num <= 604) reviewSet.add(num);
+        });
+      }
+    });
+
+    // Also include any pages memorized in the plan range since startPage not yet covered by a prior checkpoint
+    for (let p = plan.startPage; p <= 604; p++) {
+      if (state.memorizedPages[p] && !priorReviewedSet.has(p)) {
+        reviewSet.add(p);
+      }
+    }
+
+    const reviewPages = Array.from(reviewSet).sort((a, b) => a - b);
+    const isReviewDoneToday = Boolean(checkpoints[t]);
+
+    return {
+      enabled: true,
+      isReviewDay: true,
+      isReviewDoneToday,
+      prevReviewDate,
+      reviewPages,
+      plan
+    };
+  }
+
+  // Memorization Day: progress-based queue from startPage
+  const todayDone = (plan.dailyCompletions && plan.dailyCompletions[t]) || [];
+  if (todayDone.length > 0) {
+    return {
+      enabled: true,
+      isReviewDay: false,
+      isDoneToday: true,
+      completedToday: todayDone,
+      pages: [],
+      plan
+    };
+  }
+
+  const pace = plan.pagesPerDay || 1;
+  if (pace < 1) {
+    let targetPage = null;
+    for (let p = plan.startPage; p <= 604; p++) {
+      if (!state.memorizedPages[p]) {
+        targetPage = p;
+        break;
+      }
+    }
+    if (!targetPage) {
+      return { enabled: true, isReviewDay: false, isPlanFinished: true, pages: [], plan };
+    }
+    const doneFrac = Number((plan.partialProgress && plan.partialProgress[targetPage]) || 0);
+    const totalParts = Math.max(2, Math.round(1 / pace));
+    const partIndex = Math.min(totalParts, Math.floor(doneFrac / pace + 0.001) + 1);
+    return {
+      enabled: true,
+      isReviewDay: false,
+      isDoneToday: false,
+      isFractional: true,
+      partIndex,
+      totalParts,
+      pages: [targetPage],
+      plan
+    };
+  }
+
+  const countNeeded = Math.max(1, Math.round(pace));
+  const pages = [];
+  for (let p = plan.startPage; p <= 604 && pages.length < countNeeded; p++) {
+    if (!state.memorizedPages[p]) {
+      pages.push(p);
+    }
+  }
+
+  if (pages.length === 0) {
+    return { enabled: true, isReviewDay: false, isPlanFinished: true, pages: [], plan };
+  }
+
+  return {
+    enabled: true,
+    isReviewDay: false,
+    isDoneToday: false,
+    isFractional: false,
+    pages,
+    plan
+  };
+}
+
+function markPageMemorizedWithSync(pageNum) {
+  state.memorizedPages[pageNum] = true;
+  if (state.autoSync) {
+    SURAHS.forEach(s => {
+      if (pageNum >= s.startPage && pageNum <= s.endPage) {
+        let allPagesDone = true;
+        for (let p = s.startPage; p <= s.endPage; p++) {
+          if (!state.memorizedPages[p]) {
+            allPagesDone = false;
+            break;
+          }
+        }
+        if (allPagesDone) {
+          if (!state.memorizedSurahs[s.id]) state.reviews[s.id] = todayStr();
+          state.memorizedSurahs[s.id] = true;
+        }
+      }
+    });
+  }
+}
+
+function completeTodayHifzAssignment() {
+  const assignment = getTodayHifzAssignment();
+  if (!assignment.enabled || assignment.isReviewDay || assignment.isDoneToday || assignment.isPlanFinished) return;
+  const todayKey = todayStr();
+  if (!state.hifzPlan.dailyCompletions) state.hifzPlan.dailyCompletions = {};
+  if (!state.hifzPlan.partialProgress) state.hifzPlan.partialProgress = {};
+
+  if (assignment.isFractional && assignment.pages.length === 1) {
+    const p = assignment.pages[0];
+    const pace = assignment.plan.pagesPerDay;
+    const prevFrac = Number(state.hifzPlan.partialProgress[p] || 0);
+    const nextFrac = Math.round((prevFrac + pace) * 100) / 100;
+
+    if (nextFrac >= 0.99) {
+      delete state.hifzPlan.partialProgress[p];
+      markPageMemorizedWithSync(p);
+      if (typeof launchConfetti === 'function') launchConfetti();
+    } else {
+      state.hifzPlan.partialProgress[p] = nextFrac;
+    }
+    state.hifzPlan.dailyCompletions[todayKey] = [{ page: p, part: assignment.partIndex, totalParts: assignment.totalParts }];
+  } else {
+    assignment.pages.forEach(p => markPageMemorizedWithSync(p));
+    state.hifzPlan.dailyCompletions[todayKey] = assignment.pages.slice();
+    if (typeof launchConfetti === 'function') launchConfetti();
+  }
+
+  if (typeof triggerHaptic === 'function') triggerHaptic('success');
+  saveState();
+  if (typeof renderAll === 'function') renderAll();
+  if (typeof showToast === 'function') {
+    showToast(typeof t === 'function' ? t('plan_today_completed_toast', 'ما شاء الله! تم تسجيل إنجاز ورد الحفظ اليومي ✨') : 'ما شاء الله! تم تسجيل إنجاز ورد الحفظ اليومي ✨');
+  }
+}
+
+function completeTodayPlanReview() {
+  const assignment = getTodayHifzAssignment();
+  if (!assignment.enabled || !assignment.isReviewDay) return;
+  const todayKey = todayStr();
+  if (!state.hifzPlan.reviewCheckpoints) state.hifzPlan.reviewCheckpoints = {};
+  state.hifzPlan.reviewCheckpoints[todayKey] = {
+    pages: assignment.reviewPages.slice(),
+    completedAt: Date.now()
+  };
+  state.reviewLog[todayKey] = (state.reviewLog[todayKey] || 0) + 1;
+  if (typeof triggerHaptic === 'function') triggerHaptic('success');
+  if (typeof launchConfetti === 'function') launchConfetti();
+  saveState();
+  if (typeof renderAll === 'function') renderAll();
+  if (typeof showToast === 'function') {
+    showToast(typeof t === 'function' ? t('plan_review_completed_toast', 'تم تسجيل مراجعة اليوم بنجاح! بارك الله في حفظك ✨') : 'تم تسجيل مراجعة اليوم بنجاح! بارك الله في حفظك ✨');
+  }
+}
+
 if (typeof window !== 'undefined') {
   window.updateMetrics = updateMetrics;
   window.updateCardDate = updateCardDate;
   window.updateStudentNameDisplay = updateStudentNameDisplay;
+  window.saveHifzPlan = saveHifzPlan;
+  window.disableHifzPlan = disableHifzPlan;
+  window.getTodayHifzAssignment = getTodayHifzAssignment;
+  window.completeTodayHifzAssignment = completeTodayHifzAssignment;
+  window.completeTodayPlanReview = completeTodayPlanReview;
 }
