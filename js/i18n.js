@@ -194,6 +194,7 @@ const I18N_DICTIONARY = {
     tamkeen_listen_ayah: "استمع للآية",
     tamkeen_stop_audio: "إيقاف الصوت",
     preview_show_controls: "إظهار الأدوات",
+    planner_settings_toggle: "إعدادات الهدف والمراجعة",
 
     // Modals
     mistakes_notebook_heading: "دفتر التثبيت وسجل الأخطاء",
@@ -692,6 +693,7 @@ const I18N_DICTIONARY = {
     tamkeen_listen_ayah: "Listen to Ayah",
     tamkeen_stop_audio: "Stop Audio",
     preview_show_controls: "Show Controls",
+    planner_settings_toggle: "Goal & Review Settings",
 
     // Modals
     mistakes_notebook_heading: "Mistakes & Retention Notebook",
@@ -1190,6 +1192,7 @@ const I18N_DICTIONARY = {
     tamkeen_listen_ayah: "Ascolta Ayah",
     tamkeen_stop_audio: "Ferma Audio",
     preview_show_controls: "Mostra Controlli",
+    planner_settings_toggle: "Impostazioni Obiettivo e Ripasso",
 
     // Modals
     mistakes_notebook_heading: "Registro Errori e Ripasso",
