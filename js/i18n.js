@@ -186,6 +186,14 @@ const I18N_DICTIONARY = {
     plan_part_label: "الجزء",
     plan_today_completed_toast: "ما شاء الله! تم تسجيل إنجاز ورد الحفظ اليومي ✨",
     plan_review_completed_toast: "تم تسجيل مراجعة اليوم بنجاح! بارك الله في حفظك ✨",
+    mobile_menu_title: "الإعدادات والأدوات",
+    confirm_action_title: "تأكيد الإجراء",
+    confirm_btn: "تأكيد",
+    cancel_btn: "إلغاء",
+    tamkeen_controls_toggle: "النمط ونطاق الأسئلة",
+    tamkeen_listen_ayah: "استمع للآية",
+    tamkeen_stop_audio: "إيقاف الصوت",
+    preview_show_controls: "إظهار الأدوات",
 
     // Modals
     mistakes_notebook_heading: "دفتر التثبيت وسجل الأخطاء",
@@ -676,6 +684,14 @@ const I18N_DICTIONARY = {
     plan_part_label: "Part",
     plan_today_completed_toast: "MashaAllah! Today's memorization logged ✨",
     plan_review_completed_toast: "Today's review logged! BarakAllahu feek ✨",
+    mobile_menu_title: "Settings & Tools",
+    confirm_action_title: "Confirm Action",
+    confirm_btn: "Confirm",
+    cancel_btn: "Cancel",
+    tamkeen_controls_toggle: "Mode & Scope",
+    tamkeen_listen_ayah: "Listen to Ayah",
+    tamkeen_stop_audio: "Stop Audio",
+    preview_show_controls: "Show Controls",
 
     // Modals
     mistakes_notebook_heading: "Mistakes & Retention Notebook",
@@ -1166,6 +1182,14 @@ const I18N_DICTIONARY = {
     plan_part_label: "Parte",
     plan_today_completed_toast: "MashaAllah! Compito di oggi registrato ✨",
     plan_review_completed_toast: "Ripasso di oggi registrato! ✨",
+    mobile_menu_title: "Impostazioni e Strumenti",
+    confirm_action_title: "Conferma Azione",
+    confirm_btn: "Conferma",
+    cancel_btn: "Annulla",
+    tamkeen_controls_toggle: "Modalità e Ambito",
+    tamkeen_listen_ayah: "Ascolta Ayah",
+    tamkeen_stop_audio: "Ferma Audio",
+    preview_show_controls: "Mostra Controlli",
 
     // Modals
     mistakes_notebook_heading: "Registro Errori e Ripasso",

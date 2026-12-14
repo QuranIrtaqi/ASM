@@ -661,7 +661,74 @@ window.startTamkeenSpecificSurah = startTamkeenSpecificSurah;
 window.startTamkeenSpecificPage = startTamkeenSpecificPage;
 window.startTamkeenSpecificJuz = startTamkeenSpecificJuz;
 
+let tamkeenAyahAudio = null;
+let isTamkeenAudioPlaying = false;
+
+function stopTamkeenAyahAudio() {
+  if (tamkeenAyahAudio) {
+    try { tamkeenAyahAudio.pause(); } catch (e) { }
+    tamkeenAyahAudio = null;
+  }
+  isTamkeenAudioPlaying = false;
+  const btn = document.getElementById('btnTamkeenPlayAyah');
+  if (btn) {
+    const icon = btn.querySelector('[data-lucide]');
+    const label = btn.querySelector('.tamkeen-audio-label');
+    if (icon) icon.setAttribute('data-lucide', 'volume-2');
+    if (label) label.textContent = typeof t === 'function' ? t('tamkeen_listen_ayah', 'استمع للآية') : 'استمع للآية';
+    if (window.lucide) lucide.createIcons();
+  }
+}
+
+function toggleTamkeenAyahAudio(globalAyahNum) {
+  if (!globalAyahNum) return;
+  if (isTamkeenAudioPlaying) {
+    stopTamkeenAyahAudio();
+    return;
+  }
+  stopTamkeenAyahAudio();
+  const reciter = (typeof selectedPageReciter !== 'undefined' && selectedPageReciter) ? selectedPageReciter : 'ar.husary';
+  const url = `https://cdn.islamic.network/quran/audio/128/${reciter}/${globalAyahNum}.mp3`;
+  tamkeenAyahAudio = new Audio(url);
+  tamkeenAyahAudio.onended = () => stopTamkeenAyahAudio();
+  tamkeenAyahAudio.onerror = () => {
+    stopTamkeenAyahAudio();
+    if (typeof showToast === 'function') showToast('تعذر تشغيل الصوت، تأكد من الاتصال بالإنترنت.');
+  };
+  tamkeenAyahAudio.play().then(() => {
+    isTamkeenAudioPlaying = true;
+    const btn = document.getElementById('btnTamkeenPlayAyah');
+    if (btn) {
+      const icon = btn.querySelector('[data-lucide]');
+      const label = btn.querySelector('.tamkeen-audio-label');
+      if (icon) icon.setAttribute('data-lucide', 'square');
+      if (label) label.textContent = typeof t === 'function' ? t('tamkeen_stop_audio', 'إيقاف الصوت') : 'إيقاف الصوت';
+      if (window.lucide) lucide.createIcons();
+    }
+  }).catch(() => stopTamkeenAyahAudio());
+}
+
+function toggleTamkeenControls() {
+  const panel = document.getElementById('tamkeenControlsPanel');
+  const chev = document.getElementById('tamkeenControlsChevron');
+  if (!panel) return;
+  const isHidden = panel.classList.contains('hidden');
+  if (isHidden) {
+    panel.classList.remove('hidden');
+    panel.classList.add('flex');
+    if (chev) chev.classList.add('rotate-180');
+  } else {
+    panel.classList.add('hidden');
+    panel.classList.remove('flex');
+    if (chev) chev.classList.remove('rotate-180');
+  }
+}
+window.toggleTamkeenControls = toggleTamkeenControls;
+window.toggleTamkeenAyahAudio = toggleTamkeenAyahAudio;
+window.stopTamkeenAyahAudio = stopTamkeenAyahAudio;
+
 async function nextTamkeenQuestion() {
+  stopTamkeenAyahAudio();
   renderTamkeenLoadingState();
   initTamkeenScopeDropdowns();
   updateTamkeenScopeInputsVisibility();
@@ -954,10 +1021,19 @@ function renderTamkeenQuiz() {
         ${promptText}
       </h3>
 
-      <div class="p-3.5 sm:p-6 rounded-2xl bg-amber-50/50 dark:bg-emerald-950/20 border-2 border-gold-400/30 dark:border-gold-600/30 text-center relative shadow-xs">
+      <div class="p-3.5 sm:p-6 rounded-2xl bg-amber-50/50 dark:bg-emerald-950/20 border-2 border-gold-400/30 dark:border-gold-600/30 text-center relative shadow-xs space-y-3">
         <p class="font-quran text-lg sm:text-2xl md:text-3xl leading-[2.2] sm:leading-loose text-slate-800 dark:text-slate-100 select-text">
           «${displayedVerse}»
         </p>
+        ${q.globalAyahNum ? `
+          <div class="flex justify-center">
+            <button id="btnTamkeenPlayAyah" type="button" onclick="toggleTamkeenAyahAudio(${q.globalAyahNum})"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700/90 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition active:scale-95">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-gold-300"></i>
+              <span class="tamkeen-audio-label">${typeof t === 'function' ? t('tamkeen_listen_ayah', 'استمع للآية') : 'استمع للآية'}</span>
+            </button>
+          </div>
+        ` : ''}
       </div>
     </div>
 

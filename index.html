@@ -106,16 +106,14 @@
 
   <header
     class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-emerald-900/10 dark:border-emerald-500/15 shadow-sm">
-    <div
-      class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2">
 
       <div id="btnHeaderScrollTop" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" role="button" tabindex="0"
         title="العودة لأعلى الصفحة" data-i18n-title="scroll_top_title"
         class="flex items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer select-none group transition-transform active:scale-95">
         <div
           class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-700 flex items-center justify-center text-gold-400 shadow-md shadow-emerald-950/20 border border-gold-500/30 shrink-0 group-hover:scale-105 transition-transform">
-          <i data-lucide="book-open-check"
-            class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]"></i>
+          <i data-lucide="book-open-check" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]"></i>
         </div>
         <div class="flex items-center gap-1.5">
           <h1 data-i18n="brand_title"
@@ -421,7 +419,8 @@
             "يُقَالُ لِصَاحِبِ الْقُرْآنِ: اقْرَأْ وَارْتَقِ وَرَتِّلْ كَمَا كُنْتَ تُرَتِّلُ فِي الدُّنْيَا، فَإِنَّ
             مَنْزِلَتَكَ عِنْدَ آخِرِ آيَةٍ تَقْرَؤُهَا."
           </p>
-          <div data-i18n="hadith_source" class="text-[10px] text-slate-400 ltr:text-right rtl:text-left mt-1 font-medium font-sans">— رواه
+          <div data-i18n="hadith_source"
+            class="text-[10px] text-slate-400 ltr:text-right rtl:text-left mt-1 font-medium font-sans">— رواه
             الترمذي وأبو داود</div>
         </div>
 
@@ -489,7 +488,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 font-sans w-full md:w-auto">
+      <div id="searchFilterBar" class="flex items-center gap-2.5 font-sans w-full md:w-auto">
         <div class="relative flex-1 md:w-64">
           <i data-lucide="search" class="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
           <input type="text" id="globalSearchInput" placeholder="ابحث باسم السورة، رقمها، الصفحة..."
@@ -687,9 +686,19 @@
           </div>
         </div>
 
+        <!-- Mobile Toggle for Mode & Scope Controls -->
+        <button id="btnToggleTamkeenControls" type="button" onclick="toggleTamkeenControls()"
+          class="md:hidden w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-emerald-100 flex items-center justify-between transition active:scale-95">
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="sliders" class="w-3.5 h-3.5 text-gold-400"></i>
+            <span data-i18n="tamkeen_controls_toggle">النمط ونطاق الأسئلة</span>
+          </span>
+          <i id="tamkeenControlsChevron" data-lucide="chevron-down" class="w-4 h-4 text-emerald-200 transition-transform"></i>
+        </button>
+
         <!-- Mode Selector and Scope Filter -->
-        <div
-          class="pt-3 border-t border-emerald-800/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="tamkeenControlsPanel"
+          class="hidden md:flex pt-3 border-t border-emerald-800/60 flex-col md:flex-row md:items-center justify-between gap-3">
           <!-- Active Modes: Next Ayah and Surah ID (All visible without scrolling) -->
           <div class="grid grid-cols-3 gap-1.5 w-full md:w-auto flex-1 max-w-xl">
             <button id="btnTamkeenMode_all" onclick="setTamkeenMode('all')"
@@ -821,7 +830,7 @@
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
           <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
-          <span>الإعدادات والأدوات</span>
+          <span data-i18n="mobile_menu_title">الإعدادات والأدوات</span>
         </h3>
         <button id="btnCloseMobileMenu" type="button"
           class="min-h-[38px] min-w-[38px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition active:scale-95">
@@ -830,7 +839,8 @@
       </div>
 
       <div class="space-y-2">
-        <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div
+          class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
           <button type="button" data-lang-btn="ar" onclick="setAppLanguage('ar')"
             class="lang-btn min-h-[42px] rounded-xl text-xs font-bold transition-all bg-emerald-700 text-white shadow-xs">
             عربي
@@ -852,24 +862,28 @@
           <i data-lucide="palette" class="w-4 h-4 text-emerald-600 dark:text-gold-400"></i>
           <span data-i18n="theme_toggle_title">تبديل النمط</span>
         </button>
-        <button type="button" onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnShareCard').click();"
+        <button type="button"
+          onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnShareCard').click();"
           class="min-h-[46px] px-3 py-2.5 rounded-2xl bg-amber-50 dark:bg-gold-950/50 text-gold-800 dark:text-gold-300 border border-gold-300/80 dark:border-gold-800 flex items-center justify-center gap-2 transition active:scale-95">
           <i data-lucide="award" class="w-4 h-4 text-gold-600 dark:text-gold-400"></i>
           <span data-i18n="share_card">بطاقة الإنجاز</span>
         </button>
-        <button type="button" onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnAboutModal').click();"
+        <button type="button"
+          onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnAboutModal').click();"
           class="min-h-[46px] px-3 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800 flex items-center justify-center gap-2 transition active:scale-95">
           <i data-lucide="help-circle" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
           <span data-i18n="about_app">عن التطبيق</span>
         </button>
-        <button type="button" onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnBackupCard').click();"
+        <button type="button"
+          onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnBackupCard').click();"
           class="min-h-[46px] px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2 transition active:scale-95">
           <i data-lucide="database" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
           <span data-i18n="backup_restore">نسخ احتياطي</span>
         </button>
       </div>
 
-      <button type="button" onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnResetConfirm').click();"
+      <button type="button"
+        onclick="document.getElementById('mobileMenuModal').classList.add('hidden'); document.getElementById('btnResetConfirm').click();"
         class="w-full min-h-[44px] px-3 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95">
         <i data-lucide="trash-2" class="w-4 h-4"></i>
         <span data-i18n="reset_history">تصفير السجل</span>
@@ -883,13 +897,14 @@
       class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 font-sans text-center">
       <div class="drag-handle-pill sm:hidden"></div>
       <div class="space-y-1.5">
-        <h3 id="appConfirmTitle" class="font-bold text-slate-900 dark:text-white text-base">تأكيد الإجراء</h3>
-        <p id="appConfirmMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
+        <h3 id="appConfirmTitle" data-i18n="confirm_action_title" class="font-bold text-slate-900 dark:text-white text-base">تأكيد الإجراء</h3>
+        <p id="appConfirmMessage"
+          class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
       </div>
       <div class="flex gap-2">
-        <button id="btnAppConfirmYes" type="button"
+        <button id="btnAppConfirmYes" type="button" data-i18n="confirm_btn"
           class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold active:scale-95 transition">تأكيد</button>
-        <button id="btnAppConfirmCancel" type="button"
+        <button id="btnAppConfirmCancel" type="button" data-i18n="cancel_btn"
           class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-bold active:scale-95 transition">إلغاء</button>
       </div>
     </div>
@@ -1541,21 +1556,26 @@
       <div id="printAchievementCard"
         class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-950 text-white p-5 sm:p-6 rounded-3xl border-2 border-gold-500/50 shadow-xl space-y-3.5 relative overflow-hidden font-sans">
         <div class="text-center space-y-1.5">
-          <span data-i18n="card_basmalah" class="text-sm font-sans font-bold text-gold-300 block select-none">بسم الله الرحمن الرحيم</span>
-          <h2 data-i18n="card_certificate_title" class="text-xl sm:text-2xl font-black font-sans text-gold-400 select-none">شهادة إنجاز حفظ القرآن الكريم</h2>
+          <span data-i18n="card_basmalah" class="text-sm font-sans font-bold text-gold-300 block select-none">بسم الله
+            الرحمن الرحيم</span>
+          <h2 data-i18n="card_certificate_title"
+            class="text-xl sm:text-2xl font-black font-sans text-gold-400 select-none">شهادة إنجاز حفظ القرآن الكريم
+          </h2>
           <div id="cardStudentNameContainer" class="hidden pt-0.5">
             <span data-i18n="card_awarded_to" class="text-xs text-emerald-200 font-medium">مُنحت لِـ: </span>
             <span id="cardStudentNameDisplay"
               class="text-base sm:text-lg font-black text-gold-300 border-b border-gold-400/40 pb-0.5 px-2 inline-block"></span>
           </div>
-          <p data-i18n="card_blessing" class="text-xs text-emerald-200 font-sans font-medium select-none">وفقك الله لخدمة كتابه والعمل بما فيه</p>
+          <p data-i18n="card_blessing" class="text-xs text-emerald-200 font-sans font-medium select-none">وفقك الله
+            لخدمة كتابه والعمل بما فيه</p>
           <p id="cardDateDisplay" class="text-[11px] text-gold-200/90 font-sans font-bold select-none"></p>
         </div>
 
         <div class="bg-emerald-900/60 rounded-2xl p-4 border border-gold-500/30 text-center my-2 font-sans space-y-2.5">
           <div>
             <div id="cardPercentDisplay" class="text-3xl sm:text-4xl font-black text-gold-400 font-sans">0.0%</div>
-            <span data-i18n="card_ratio_label" class="text-xs text-emerald-100 font-bold block mt-0.5">نسبة ما تم إنجازه من القرآن الكريم</span>
+            <span data-i18n="card_ratio_label" class="text-xs text-emerald-100 font-bold block mt-0.5">نسبة ما تم إنجازه
+              من القرآن الكريم</span>
           </div>
 
           <div class="space-y-1.5 pt-1">
@@ -1575,7 +1595,8 @@
         <div class="grid grid-cols-4 gap-1 sm:gap-2 text-center text-xs font-sans">
           <div
             class="bg-emerald-900/40 p-1.5 sm:p-2.5 rounded-xl border border-emerald-800 flex flex-col justify-center items-center overflow-hidden">
-            <span data-i18n="card_stat_ayahs" class="text-emerald-300 text-[9px] sm:text-[10px] block font-sans mb-0.5 select-none">الآيات</span>
+            <span data-i18n="card_stat_ayahs"
+              class="text-emerald-300 text-[9px] sm:text-[10px] block font-sans mb-0.5 select-none">الآيات</span>
             <div class="flex items-baseline justify-center gap-0.5 text-white font-sans font-bold leading-none">
               <b id="cardAyahsDisplay" class="text-xs sm:text-sm font-black text-gold-300">0</b>
               <span class="text-[8.5px] sm:text-[9.5px] text-emerald-300/80 font-normal">/ 6,236</span>
@@ -1583,7 +1604,8 @@
           </div>
           <div
             class="bg-emerald-900/40 p-1.5 sm:p-2.5 rounded-xl border border-emerald-800 flex flex-col justify-center items-center overflow-hidden">
-            <span data-i18n="card_stat_pages" class="text-emerald-300 text-[9px] sm:text-[10px] block font-sans mb-0.5 select-none">الصفحات</span>
+            <span data-i18n="card_stat_pages"
+              class="text-emerald-300 text-[9px] sm:text-[10px] block font-sans mb-0.5 select-none">الصفحات</span>
             <div class="flex items-baseline justify-center gap-0.5 text-white font-sans font-bold leading-none">
               <b id="cardPagesDisplay" class="text-xs sm:text-sm font-black text-gold-300">0</b>
               <span class="text-[8.5px] sm:text-[9.5px] text-emerald-300/80 font-normal">/ 604</span>
@@ -1591,7 +1613,8 @@
           </div>
           <div
             class="bg-emerald-900/40 p-1.5 sm:p-2.5 rounded-xl border border-emerald-800 flex flex-col justify-center items-center overflow-hidden">
-            <span data-i18n="card_stat_surahs" class="text-emerald-300 text-[9px] sm:text-[10px] block font-sans mb-0.5 select-none">السور</span>
+            <span data-i18n="card_stat_surahs"
+              class="text-emerald-300 text-[9px] sm:text-[10px] block font-sans mb-0.5 select-none">السور</span>
             <div class="flex items-baseline justify-center gap-0.5 text-white font-sans font-bold leading-none">
               <b id="cardSurahsDisplay" class="text-xs sm:text-sm font-black text-gold-300">0</b>
               <span class="text-[8.5px] sm:text-[9.5px] text-emerald-300/80 font-normal">/ 114</span>
@@ -1599,7 +1622,8 @@
           </div>
           <div
             class="bg-emerald-900/40 p-1.5 sm:p-2.5 rounded-xl border border-emerald-800 flex flex-col justify-center items-center overflow-hidden">
-            <span data-i18n="card_stat_juz" class="text-emerald-300 text-[9px] sm:text-[10px] block font-sans mb-0.5 select-none">الأجزاء</span>
+            <span data-i18n="card_stat_juz"
+              class="text-emerald-300 text-[9px] sm:text-[10px] block font-sans mb-0.5 select-none">الأجزاء</span>
             <div class="flex items-baseline justify-center gap-0.5 text-white font-sans font-bold leading-none">
               <b id="cardJuzDisplay" class="text-xs sm:text-sm font-black text-gold-300">0</b>
               <span class="text-[8.5px] sm:text-[9.5px] text-emerald-300/80 font-normal">/ 30</span>
@@ -1642,7 +1666,8 @@
       <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-2 -mb-1 sm:hidden"></div>
 
       <!-- Header -->
-      <div id="previewHeaderBar" class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0 transition-all">
+      <div id="previewHeaderBar"
+        class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0 transition-all">
         <div class="flex items-center gap-2 min-w-0">
           <div
             class="p-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 shrink-0">
@@ -1733,6 +1758,11 @@
       <!-- Image Display Area -->
       <div id="previewScrollContainer"
         class="flex-1 overflow-y-auto touch-pan-y p-1.5 sm:p-4 flex flex-col items-center justify-start bg-slate-100/80 dark:bg-slate-950 min-h-[300px] relative">
+        <button id="btnPreviewExitDistractionFree" type="button" onclick="togglePreviewDistractionFree(false)"
+          class="hidden absolute top-3 end-3 z-20 px-3 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-bold shadow-lg backdrop-blur-md flex items-center gap-1.5 transition active:scale-95">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-gold-300"></i>
+          <span data-i18n="preview_show_controls">إظهار الأدوات</span>
+        </button>
         <div id="previewLoadingSpinner"
           class="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-slate-900/80 z-10">
           <div class="w-9 h-9 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
@@ -1741,8 +1771,7 @@
         <!-- Authentic Mushaf Paper Wrapper (White background ensures black Arabic font is always crisp and visible in both light & dark modes) -->
         <div
           class="my-auto bg-white p-1 sm:p-3 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center max-w-full">
-          <img id="previewPageImage" src="" alt="صفحة المصحف"
-            onclick="togglePreviewDistractionFree()"
+          <img id="previewPageImage" src="" alt="صفحة المصحف" onclick="togglePreviewDistractionFree()"
             class="max-w-full max-h-[66vh] object-contain rounded-lg bg-white block cursor-pointer select-none transition-all duration-200"
             onload="document.getElementById('previewLoadingSpinner').classList.add('hidden'); const sc = document.getElementById('previewScrollContainer'); if (sc) sc.scrollTop = 0;"
             onerror="handlePreviewImageError(this)">
@@ -1823,7 +1852,8 @@
         class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2">
           <i data-lucide="sparkle" class="w-4 h-4 text-amber-600 shrink-0"></i>
-          <span data-i18n-html="mistakes_guidance_banner">راجع الآية جيداً ثم اضغط <b>«إعادة الاختبار»</b> لتأكيد حفظها، أو <b>«تم التثبيت ✓»</b> بعد
+          <span data-i18n-html="mistakes_guidance_banner">راجع الآية جيداً ثم اضغط <b>«إعادة الاختبار»</b> لتأكيد حفظها،
+            أو <b>«تم التثبيت ✓»</b> بعد
             إتقانها.</span>
         </div>
       </div>

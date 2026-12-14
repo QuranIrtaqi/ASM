@@ -1300,11 +1300,13 @@ function togglePreviewDistractionFree(forceState = null) {
   const headerBar = document.getElementById('previewHeaderBar');
   const audioBar = document.getElementById('pageAudioBar');
   const footerBar = document.getElementById('previewFooterBar');
+  const exitPill = document.getElementById('btnPreviewExitDistractionFree');
   const img = document.getElementById('previewPageImage');
 
   if (headerBar) headerBar.classList.toggle('hidden', isPreviewDistractionFree);
   if (audioBar) audioBar.classList.toggle('hidden', isPreviewDistractionFree);
   if (footerBar) footerBar.classList.toggle('hidden', isPreviewDistractionFree);
+  if (exitPill) exitPill.classList.toggle('hidden', !isPreviewDistractionFree);
   if (img) {
     img.classList.toggle('max-h-[66vh]', !isPreviewDistractionFree);
     img.classList.toggle('max-h-[86vh]', isPreviewDistractionFree);
@@ -1604,11 +1606,11 @@ function renderPlanner() {
   let weekReviewedTotal = 0;
 
   for (let i = 0; i < 7; i++) {
-    const curDate = new Date(weekStart);
-    curDate.setDate(weekStart.getDate() + i);
-    const key = dayKey(curDate);
-    const isToday = (key === t);
-    const dayOfWeekIdx = curDate.getDay();
+    const dayDate = new Date(weekStart);
+    dayDate.setDate(weekStart.getDate() + i);
+    const key = dayKey(dayDate);
+    const isToday = (key === curDate);
+    const dayOfWeekIdx = dayDate.getDay();
     const isDesignatedReviewDay = (state.reviewDays || []).includes(dayOfWeekIdx);
     const pagesLogged = state.log[key] || 0;
     const isReviewDone = !!state.reviewLog[key];
@@ -1621,7 +1623,7 @@ function renderPlanner() {
     weekDays.push({
       key,
       name: dayNames[i],
-      dateNum: curDate.getDate(),
+      dateNum: dayDate.getDate(),
       isToday,
       isDesignatedReviewDay,
       pagesLogged,
@@ -2650,7 +2652,12 @@ function renderAll() {
 // ==========================================
 function switchMode(mode, shouldScroll = true) {
   if (typeof triggerHaptic === 'function') triggerHaptic('light');
+  if (mode !== 'tamkeen' && typeof stopTamkeenAyahAudio === 'function') stopTamkeenAyahAudio();
   state.activeView = mode;
+  const searchFilterBar = document.getElementById('searchFilterBar');
+  if (searchFilterBar) {
+    searchFilterBar.classList.toggle('hidden', mode !== 'surah' && mode !== 'page');
+  }
   const tabToday = document.getElementById('tabModeToday');
   const tabSurah = document.getElementById('tabModeSurah');
   const tabPage = document.getElementById('tabModePage');
