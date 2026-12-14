@@ -138,7 +138,7 @@ html.sepia-mode header {
     .sticky-juz-nav {
       position: -webkit-sticky !important;
       position: sticky !important;
-      top: 50px !important;
+      top: 56px !important;
       z-index: 35 !important;
       backdrop-filter: blur(12px) !important;
       -webkit-backdrop-filter: blur(12px) !important;
@@ -149,6 +149,14 @@ html.sepia-mode header {
       .sticky-juz-nav {
         top: 60px !important;
       }
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #059669;
+      outline-offset: 2px;
     }
 
     /* Active Juz Button Highlight */
@@ -257,6 +265,7 @@ html.sepia-mode header {
 
     /* Mobile Bottom Navigation active indicator */
     .mobile-nav-btn {
+      min-height: 52px;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 

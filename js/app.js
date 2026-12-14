@@ -513,21 +513,21 @@ function renderSurahs() {
             <span class="text-[10px] text-slate-500 font-medium whitespace-nowrap">${progressLabel}</span>
           </div>
 
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="event.stopPropagation(); triggerHaptic('light'); openPagePreview(${s.startPage})" title="${t('browse_surah_title')}" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-950/50 text-slate-700 hover:text-emerald-800 dark:text-slate-300 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition active:scale-95 flex items-center gap-1">
-              <i data-lucide="book-open" class="w-3 h-3 text-emerald-600"></i>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="event.stopPropagation(); triggerHaptic('light'); openPagePreview(${s.startPage})" title="${t('browse_surah_title')}" class="min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-950/50 text-slate-700 hover:text-emerald-800 dark:text-slate-300 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition active:scale-95 flex items-center gap-1.5">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-600"></i>
               <span>${t('mushaf')}</span>
             </button>
-            <button type="button" onclick="event.stopPropagation(); triggerHaptic('light'); startTamkeenForSurah(${s.id})" title="${t('test_me')}" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800 transition active:scale-95 flex items-center gap-1">
-              <i data-lucide="brain" class="w-3 h-3 text-amber-600"></i>
+            <button type="button" onclick="event.stopPropagation(); triggerHaptic('light'); startTamkeenForSurah(${s.id})" title="${t('test_me')}" class="min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800 transition active:scale-95 flex items-center gap-1.5">
+              <i data-lucide="brain" class="w-3.5 h-3.5 text-amber-600"></i>
               <span>${t('test_me')}</span>
             </button>
           </div>
         </div>
         ${isDone ? '' : `
-        <div onclick="event.stopPropagation()" class="mt-2 flex items-center gap-2 text-[11px] text-slate-500 font-sans">
+        <div onclick="event.stopPropagation()" class="mt-2.5 flex items-center gap-2 text-xs text-slate-500 font-sans">
           <span>${t('precise_ayahs')}</span>
-          <input type="number" min="0" max="${s.ayahs}" inputmode="numeric" value="${state.ayahs[s.id] || ''}" placeholder="0" onchange="setAyahs(${s.id}, this.value)" class="w-14 px-1.5 py-0.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-bold text-slate-800 dark:text-white">
+          <input type="number" min="0" max="${s.ayahs}" inputmode="numeric" value="${state.ayahs[s.id] || ''}" placeholder="0" onchange="setAyahs(${s.id}, this.value)" class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
           <span>/ ${formatStdNum(s.ayahs)}</span>
         </div>
         `}
@@ -706,18 +706,19 @@ function renderPages() {
           id="page-cell-${p}"
           onclick="togglePage(${p})" 
           title="${t('page')} ${formatStdNum(p)} | ${t('juz')} ${formatStdNum(juz)} | ${surahNames} (${isDone ? t('completed') : t('in_progress')})"
-          class="page-box cursor-pointer relative group h-12 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center transition-all shadow-sm active:scale-95 touch-manipulation select-none ${isDone
+          class="page-box cursor-pointer relative group h-14 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-between py-1.5 px-1 transition-all shadow-sm active:scale-95 touch-manipulation select-none ${isDone
           ? 'bg-emerald-700 text-white shadow-emerald-800/30'
           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-100 hover:text-emerald-900 dark:hover:bg-emerald-950 dark:hover:text-emerald-200 border border-slate-200/90 dark:border-slate-700'
         }">
-          <button type="button" onclick="event.stopPropagation(); openPagePreview(${p})" title="${t('mushaf')}" class="absolute -top-0.5 -left-0.5 w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-emerald-700 dark:hover:text-gold-300 opacity-75 sm:opacity-0 group-hover:opacity-100 transition active:scale-90">
-            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-          </button>
-          <button type="button" onclick="event.stopPropagation(); startTamkeenForPage(${p})" title="${t('test_me')}" class="absolute -top-0.5 -right-0.5 w-6 h-6 flex items-center justify-center rounded-lg text-amber-500 hover:text-amber-600 opacity-75 sm:opacity-0 group-hover:opacity-100 transition active:scale-90">
-            <i data-lucide="brain" class="w-3.5 h-3.5"></i>
-          </button>
-          <span>${formatStdNum(p)}</span>
-          <span class="text-[8px] font-normal opacity-70">${t('juz')} ${formatStdNum(juz)}</span>
+          <span class="leading-none pt-0.5">${formatStdNum(p)}</span>
+          <div class="flex items-center justify-between w-full px-0.5">
+            <button type="button" onclick="event.stopPropagation(); openPagePreview(${p})" title="${t('mushaf')}" class="w-6 h-6 flex items-center justify-center rounded-lg ${isDone ? 'text-emerald-100 hover:bg-emerald-600' : 'text-slate-400 dark:text-slate-500 hover:text-emerald-700 dark:hover:text-gold-300 hover:bg-white/70 dark:hover:bg-slate-700'} transition active:scale-90">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="event.stopPropagation(); startTamkeenForPage(${p})" title="${t('test_me')}" class="w-6 h-6 flex items-center justify-center rounded-lg ${isDone ? 'text-gold-300 hover:bg-emerald-600' : 'text-amber-500 hover:text-amber-600 hover:bg-white/70 dark:hover:bg-slate-700'} transition active:scale-90">
+              <i data-lucide="brain" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
         </div>
       `;
     }
@@ -751,15 +752,15 @@ function renderPages() {
             <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isJuzComplete ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}">
               ${formatStdNum(juzDoneCount)}/${formatStdNum(totalInJuz)} (${juzPct}%)
             </span>
-            <div class="flex items-center gap-1">
-              <button onclick="startTamkeenForJuz(${j.juz})" title="${t('test_juz')}" class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900 text-[11px] font-bold transition active:scale-95 flex items-center gap-1">
-                <i data-lucide="brain" class="w-3 h-3 text-amber-600"></i>
+            <div class="flex items-center gap-1.5">
+              <button onclick="startTamkeenForJuz(${j.juz})" title="${t('test_juz')}" class="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900 text-xs font-bold transition active:scale-95 flex items-center gap-1">
+                <i data-lucide="brain" class="w-3.5 h-3.5 text-amber-600"></i>
                 <span>${t('test_me')}</span>
               </button>
-              <button onclick="markWholeJuz(${j.juz}, true)" title="${t('mark_all_juz')}" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-[11px] font-bold transition active:scale-95">
+              <button onclick="markWholeJuz(${j.juz}, true)" title="${t('mark_all_juz')}" class="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-xs font-bold transition active:scale-95">
                 ${t('save')}
               </button>
-              <button onclick="markWholeJuz(${j.juz}, false)" title="${t('unmark_all_juz')}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 text-[11px] font-bold transition active:scale-95">
+              <button onclick="markWholeJuz(${j.juz}, false)" title="${t('unmark_all_juz')}" class="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-bold transition active:scale-95">
                 ${t('cancel')}
               </button>
             </div>
@@ -875,14 +876,14 @@ function renderJuz() {
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
           <span class="text-slate-400 text-[10px] font-sans">${t('pages')}: ${formatStdNum(j.start)} - ${formatStdNum(j.end)}</span>
           <div class="flex items-center gap-1.5">
-            <button onclick="event.stopPropagation(); startTamkeenForJuz(${j.juz})" title="${t('test_juz')}" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 hover:bg-amber-100 font-bold transition text-xs flex items-center gap-1">
-              <i data-lucide="brain" class="w-3 h-3 text-amber-600"></i>
+            <button onclick="event.stopPropagation(); startTamkeenForJuz(${j.juz})" title="${t('test_juz')}" class="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 hover:bg-amber-100 font-bold transition text-xs flex items-center gap-1">
+              <i data-lucide="brain" class="w-3.5 h-3.5 text-amber-600"></i>
               <span>${t('test_me')}</span>
             </button>
-            <button onclick="event.stopPropagation(); markWholeJuz(${j.juz}, true)" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 font-bold transition text-xs">
+            <button onclick="event.stopPropagation(); markWholeJuz(${j.juz}, true)" class="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 font-bold transition text-xs">
               ${t('save')}
             </button>
-            <button onclick="event.stopPropagation(); markWholeJuz(${j.juz}, false)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-rose-600 font-bold transition text-xs">
+            <button onclick="event.stopPropagation(); markWholeJuz(${j.juz}, false)" class="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-rose-600 font-bold transition text-xs">
               ${t('cancel')}
             </button>
           </div>
@@ -897,7 +898,7 @@ function renderJuzJumpers() {
   const container = document.getElementById('juzJumpersContainer');
   if (!container) return;
   container.innerHTML = AJZA.map(j => `
-    <button id="juz-btn-${j.juz}" onclick="jumpToPage(${j.start}, ${j.juz})" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-700 hover:text-white text-slate-700 dark:text-slate-300 transition text-xs whitespace-nowrap font-bold font-sans active:scale-95">
+    <button id="juz-btn-${j.juz}" onclick="jumpToPage(${j.start}, ${j.juz})" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-700 hover:text-white text-slate-700 dark:text-slate-300 transition text-xs whitespace-nowrap font-bold font-sans active:scale-95">
       ج${formatStdNum(j.juz)}
     </button>
   `).join('');
@@ -1566,10 +1567,10 @@ function renderPlanner() {
           <span class="text-[10px] text-slate-400">(${formatStdNum(s.ayahs)} ${t('ayah', 'آية')})</span>
           <span class="text-[10px] text-amber-600 dark:text-amber-400">${daysAgo === null ? t('daily_ward_not_reviewed', 'لم تُراجع بعد') : t('daily_ward_overdue_prefix', 'قبل') + ' ' + formatStdNum(daysAgo) + ' ' + t('days_streak', 'يوم')}</span>
         </div>
-        <div class="flex items-center gap-1">
-          <button onclick="rateSurahReview(${s.id}, 28, 'ممتاز')" title="${t('rate_excellent_title', 'ممتاز - مراجعة بعد 28 يوماً')}" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 dark:hover:bg-emerald-900 border border-emerald-300/80 dark:border-emerald-800 active:scale-95 transition">${t('rate_excellent', '🟢 ممتاز')}</button>
-          <button onclick="rateSurahReview(${s.id}, 14, 'متوسط')" title="${t('rate_good_title', 'متوسط - مراجعة بعد 14 يوماً')}" class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 dark:hover:bg-amber-900 border border-amber-300/80 dark:border-amber-800 active:scale-95 transition">${t('rate_good', '🟡 متوسط')}</button>
-          <button onclick="rateSurahReview(${s.id}, 4, 'ضعيف')" title="${t('rate_weak_title', 'ضعيف - مراجعة قريبة بعد 4 أيام')}" class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 dark:hover:bg-rose-900 border border-rose-300/80 dark:border-rose-800 active:scale-95 transition">${t('rate_weak', '🔴 تثبيت')}</button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="rateSurahReview(${s.id}, 28, 'ممتاز')" title="${t('rate_excellent_title', 'ممتاز - مراجعة بعد 28 يوماً')}" class="min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 dark:hover:bg-emerald-900 border border-emerald-300/80 dark:border-emerald-800 active:scale-95 transition">${t('rate_excellent', '🟢 ممتاز')}</button>
+          <button onclick="rateSurahReview(${s.id}, 14, 'متوسط')" title="${t('rate_good_title', 'متوسط - مراجعة بعد 14 يوماً')}" class="min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 dark:hover:bg-amber-900 border border-amber-300/80 dark:border-amber-800 active:scale-95 transition">${t('rate_good', '🟡 متوسط')}</button>
+          <button onclick="rateSurahReview(${s.id}, 4, 'ضعيف')" title="${t('rate_weak_title', 'ضعيف - مراجعة قريبة بعد 4 أيام')}" class="min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 dark:hover:bg-rose-900 border border-rose-300/80 dark:border-rose-800 active:scale-95 transition">${t('rate_weak', '🔴 تثبيت')}</button>
         </div>
       </div>
     `;
@@ -1789,7 +1790,7 @@ function renderPlanner() {
 
   const dayButtonsHtml = [0, 1, 2, 3, 4, 5, 6].map(d => {
     const active = (state.reviewDays || []).includes(d);
-    return `<button type="button" onclick="toggleReviewDayOption(${d})" class="px-2 py-1 rounded-lg text-xs font-bold transition border ${active ? 'bg-emerald-700 text-white border-emerald-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200'}">${reviewDayNames[d]}</button>`;
+    return `<button type="button" onclick="toggleReviewDayOption(${d})" class="min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ${active ? 'bg-emerald-700 text-white border-emerald-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200'}">${reviewDayNames[d]}</button>`;
   }).join('');
 
   el.innerHTML = `
@@ -1798,17 +1799,17 @@ function renderPlanner() {
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2">
           <span class="text-slate-500">${t('weekly_goal_label', 'الهدف الأسبوعي:')}</span>
-          <input type="number" step="any" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-bold text-slate-800 dark:text-white">
+          <input type="number" step="any" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
           <span class="text-slate-400">${t('pages_unit', 'صفحة')}</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-slate-500">${t('study_days_label', 'أيام الحفظ:')}</span>
-          <input type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-12 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-bold text-slate-800 dark:text-white">
+          <input type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
           <span class="text-slate-400">${t('days_unit', 'أيام')}</span>
         </div>
-        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
           <span>${t('daily_target_label', 'الهدف اليومي:')}</span>
-          <input type="number" step="any" min="0" max="100" value="${state.goal > 0 ? dailyTarget : ''}" placeholder="0" onchange="setDailyGoal(this.value)" class="w-14 px-1.5 py-0.5 rounded-md border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-center font-bold text-emerald-900 dark:text-emerald-200">
+          <input type="number" step="any" min="0" max="100" value="${state.goal > 0 ? dailyTarget : ''}" placeholder="0" onchange="setDailyGoal(this.value)" class="w-14 min-h-[34px] px-1.5 py-0.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-emerald-900 dark:text-emerald-200">
           <span>${t('pages_unit', 'صفحة')}</span>
         </div>
       </div>
@@ -2684,6 +2685,7 @@ function switchMode(mode, shouldScroll = true) {
     if (tab) {
       tab.classList.remove(...activeClasses);
       tab.classList.add(...inactiveClasses);
+      tab.setAttribute('aria-selected', 'false');
     }
   });
 
@@ -2707,6 +2709,7 @@ function switchMode(mode, shouldScroll = true) {
     if (tabToday) {
       tabToday.classList.add(...activeClasses);
       tabToday.classList.remove(...inactiveClasses);
+      tabToday.setAttribute('aria-selected', 'true');
     }
     if (mobileTabs.today) {
       mobileTabs.today.classList.add(...mobileActiveClasses);
@@ -2720,6 +2723,7 @@ function switchMode(mode, shouldScroll = true) {
     if (tabSurah) {
       tabSurah.classList.add(...activeClasses);
       tabSurah.classList.remove(...inactiveClasses);
+      tabSurah.setAttribute('aria-selected', 'true');
     }
     if (mobileTabs.surah) {
       mobileTabs.surah.classList.add(...mobileActiveClasses);
@@ -2731,6 +2735,7 @@ function switchMode(mode, shouldScroll = true) {
     if (tabPage) {
       tabPage.classList.add(...activeClasses);
       tabPage.classList.remove(...inactiveClasses);
+      tabPage.setAttribute('aria-selected', 'true');
     }
     if (mobileTabs.page) {
       mobileTabs.page.classList.add(...mobileActiveClasses);
@@ -2742,6 +2747,7 @@ function switchMode(mode, shouldScroll = true) {
     if (tabJuz) {
       tabJuz.classList.add(...activeClasses);
       tabJuz.classList.remove(...inactiveClasses);
+      tabJuz.setAttribute('aria-selected', 'true');
     }
     if (mobileTabs.juz) {
       mobileTabs.juz.classList.add(...mobileActiveClasses);
@@ -2753,6 +2759,7 @@ function switchMode(mode, shouldScroll = true) {
     if (tabTamkeen) {
       tabTamkeen.classList.add(...activeClasses);
       tabTamkeen.classList.remove(...inactiveClasses);
+      tabTamkeen.setAttribute('aria-selected', 'true');
     }
     if (mobileTabs.tamkeen) {
       mobileTabs.tamkeen.classList.add(...mobileActiveClasses);

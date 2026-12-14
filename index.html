@@ -453,33 +453,33 @@
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
       <div class="hidden md:block w-full lg:w-auto">
-        <div
+        <div role="tablist"
           class="grid grid-cols-5 items-center gap-1 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-300/40 dark:border-slate-700/50 shadow-inner font-sans w-full">
-          <button id="tabModeToday"
-            class="tab-btn flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
+          <button id="tabModeToday" role="tab" aria-selected="false"
+            class="tab-btn cursor-pointer min-h-[42px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
             <i data-lucide="calendar-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 shrink-0"></i>
             <span data-i18n="tab_today">اليوم</span>
           </button>
-          <button id="tabModeSurah"
-            class="tab-btn flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-sm text-center whitespace-nowrap">
+          <button id="tabModeSurah" role="tab" aria-selected="true"
+            class="tab-btn cursor-pointer min-h-[42px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-sm text-center whitespace-nowrap">
             <i data-lucide="book-open" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
             <span data-i18n="tab_by_surah">السور</span>
             <span class="hidden sm:inline text-[9.5px] sm:text-xs font-mono opacity-75">(114)</span>
           </button>
-          <button id="tabModePage"
-            class="tab-btn flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
+          <button id="tabModePage" role="tab" aria-selected="false"
+            class="tab-btn cursor-pointer min-h-[42px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
             <i data-lucide="layout-grid" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
             <span data-i18n="tab_by_page">الصفحات</span>
             <span class="hidden sm:inline text-[9.5px] sm:text-xs font-mono opacity-75">(604)</span>
           </button>
-          <button id="tabModeJuz"
-            class="tab-btn flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
+          <button id="tabModeJuz" role="tab" aria-selected="false"
+            class="tab-btn cursor-pointer min-h-[42px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
             <i data-lucide="layers" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
             <span data-i18n="tab_by_juz">الأجزاء</span>
             <span class="hidden sm:inline text-[9.5px] sm:text-xs font-mono opacity-75">(30)</span>
           </button>
-          <button id="tabModeTamkeen"
-            class="tab-btn flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
+          <button id="tabModeTamkeen" role="tab" aria-selected="false"
+            class="tab-btn cursor-pointer min-h-[42px] flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all text-center whitespace-nowrap">
             <i data-lucide="brain" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0"></i>
             <span data-i18n="tab_tamkeen">تمكين</span>
             <span data-i18n="tab_tamkeen_sub"
@@ -566,27 +566,27 @@
         </div>
         <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
           <div class="flex items-center gap-1.5">
-            <label for="rangeStartPage" data-i18n="range_from" class="text-slate-500 text-[11px] font-bold shrink-0">من
+            <label for="rangeStartPage" data-i18n="range_from" class="text-slate-500 text-xs font-bold shrink-0">من
               ص:</label>
             <input type="number" id="rangeStartPage" min="1" max="604" placeholder="1"
-              class="w-full sm:w-16 px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              class="w-full sm:w-16 min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
           <div class="flex items-center gap-1.5">
-            <label for="rangeEndPage" data-i18n="range_to" class="text-slate-500 text-[11px] font-bold shrink-0">إلى
+            <label for="rangeEndPage" data-i18n="range_to" class="text-slate-500 text-xs font-bold shrink-0">إلى
               ص:</label>
             <input type="number" id="rangeEndPage" min="1" max="604" placeholder="20"
-              class="w-full sm:w-16 px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              class="w-full sm:w-16 min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
           <button type="button" onclick="applyPageRange(true)" data-i18n="range_save_btn"
-            class="py-2 sm:py-1.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition shadow-sm active:scale-95 text-center">
+            class="min-h-[42px] py-2 px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition shadow-sm active:scale-95 text-center">
             حفظ النطاق
           </button>
           <button type="button" onclick="applyPageRange(false)" data-i18n="range_clear_btn"
-            class="py-2 sm:py-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 text-slate-700 dark:text-slate-300 font-bold transition active:scale-95 text-center">
+            class="min-h-[42px] py-2 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 text-slate-700 dark:text-slate-300 font-bold transition active:scale-95 text-center">
             إلغاء النطاق
           </button>
           <button type="button" onclick="startTamkeenForCurrentPageRange()"
-            class="py-2 sm:py-1.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold transition shadow-sm active:scale-95 text-center flex items-center justify-center gap-1.5">
+            class="min-h-[42px] py-2 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold transition shadow-sm active:scale-95 text-center flex items-center justify-center gap-1.5">
             <i data-lucide="brain" class="w-3.5 h-3.5"></i>
             <span data-i18n="range_test_btn">اختبرني في النطاق</span>
           </button>
@@ -1004,7 +1004,7 @@
           </div>
         </div>
         <button id="btnCloseInstallModal"
-          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+          class="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1065,7 +1065,7 @@
           </div>
         </div>
         <button id="btnCloseBackupModal"
-          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+          class="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1129,7 +1129,7 @@
           </div>
         </div>
         <button id="btnCloseAboutModal"
-          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl">
+          class="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1535,7 +1535,7 @@
           <i data-lucide="award" class="w-5 h-5 text-gold-500"></i>
           <span data-i18n="achievement_modal_title">بطاقة إنجاز الحفظ والمراجعة</span>
         </h3>
-        <button id="btnCloseAchievementModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+        <button id="btnCloseAchievementModal" class="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1694,7 +1694,7 @@
             <span id="previewStatusText">غير محفوظ</span>
           </button>
           <button onclick="closePagePreview()"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl">
+            class="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -1841,7 +1841,7 @@
             <span data-i18n="clear_mistakes" class="hidden sm:inline">مسح السجل</span>
           </button>
           <button id="btnCloseMistakesModal"
-            class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+            class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
