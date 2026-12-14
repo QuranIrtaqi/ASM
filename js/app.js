@@ -1644,63 +1644,73 @@ function renderPlanner() {
       : `من ${formatStdNum(weekDays[0].dateNum)} إلى ${formatStdNum(weekDays[6].dateNum)} ${monthName}`);
 
   const chartHtml = `
-    <div id="weeklyProgressCard" class="bg-slate-50 dark:bg-slate-800/50 p-2.5 sm:p-3 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-2">
-      <div class="flex items-center justify-between text-xs">
-        <div class="flex items-center gap-1.5">
-          <span class="font-bold text-slate-800 dark:text-slate-200">${t('weekly_progress_title', 'سجل إنجاز الأسبوع')}</span>
-          <span class="text-[10px] text-slate-400">(${weekRangeLabel})</span>
+    <div id="weeklyProgressCard" class="bg-slate-50 dark:bg-slate-800/50 p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">${t('weekly_progress_title', 'سجل إنجاز الأسبوع')}</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">(${weekRangeLabel})</span>
         </div>
-        <div class="flex items-center gap-1">
-          <button onclick="changePlannerWeek(-1)" title="${t('prev_week_title', 'الأسبوع السابق')}" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 transition">
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="changePlannerWeek(-1)" title="${t('prev_week_title', 'الأسبوع السابق')}" class="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
             <i data-lucide="${currentLang === 'ar' ? 'chevron-right' : 'chevron-left'}" class="w-4 h-4"></i>
           </button>
-          <button onclick="changePlannerWeek(0)" title="${t('current_week_title', 'الأسبوع الحالي')}" class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isCurrentWeek ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500'} transition">
+          <button type="button" onclick="changePlannerWeek(0)" title="${t('current_week_title', 'الأسبوع الحالي')}" class="min-h-[36px] px-2.5 rounded-xl text-xs font-bold ${isCurrentWeek ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'} transition active:scale-95">
             ${t('current_week_badge', 'الحالي')}
           </button>
-          <button onclick="changePlannerWeek(1)" ${isCurrentWeek ? 'disabled' : ''} title="${t('next_week_title', 'الأسبوع التالي')}" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 transition ${isCurrentWeek ? 'opacity-30 cursor-not-allowed' : ''}">
+          <button type="button" onclick="changePlannerWeek(1)" ${isCurrentWeek ? 'disabled' : ''} title="${t('next_week_title', 'الأسبوع التالي')}" class="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95 ${isCurrentWeek ? 'opacity-30 cursor-not-allowed' : ''}">
             <i data-lucide="${currentLang === 'ar' ? 'chevron-left' : 'chevron-right'}" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-xs">
-        ${weekDays.map(d => `
-          <div class="p-1.5 rounded-xl border flex flex-col items-center justify-between gap-1 transition ${d.isToday
-      ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-400 dark:border-emerald-700 shadow-xs'
-      : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800'
-    }">
-            <span class="text-[10px] text-slate-400 font-medium block">${d.name}</span>
-            <span class="text-xs font-bold ${d.isToday ? 'text-emerald-700 dark:text-emerald-400 font-black' : 'text-slate-700 dark:text-slate-300'}">${formatStdNum(d.dateNum)}</span>
-            <div class="w-full flex items-center justify-center py-0.5">
+      <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs">
+        ${weekDays.map(d => {
+      const tooltip = d.isRecovered
+        ? t('recovered_tooltip', 'يوم مستدرك تم إنقاذ سلسلته بواسطة رصيد الاستدراك 🛡️')
+        : (d.isMemorizedGoalMet
+          ? `${t('goal_met_tooltip_prefix', 'تم إنجاز هدف الحفظ')} (${formatStdNum(d.pagesLogged)} ${t('out_of', 'من')} ${formatStdNum(dailyTarget)} ${t('pages_unit', 'صفحة')})`
+          : (d.isReviewDone ? t('review_done_today_tooltip', 'تمت المراجعة لهذا اليوم') : (d.isToday ? t('click_to_log_review', 'انقر لتسجيل مراجعة هذا اليوم') : t('reading_only_log', 'سجل قراءة فقط'))));
+      const badgeCls = d.isRecovered
+        ? 'bg-teal-600 text-white shadow-xs'
+        : (d.isMemorizedGoalMet
+          ? 'bg-emerald-600 text-white shadow-xs'
+          : (d.isReviewDone
+            ? 'bg-gold-500 text-white shadow-xs'
+            : (d.isDesignatedReviewDay
+              ? 'border-2 border-dashed border-gold-400 text-gold-500 dark:text-gold-400'
+              : 'text-slate-300 dark:text-slate-600 border border-slate-200 dark:border-slate-700')));
+      return `
+          <button type="button" onclick="toggleReviewDay('${d.key}')" title="${tooltip}"
+            class="cursor-pointer py-2 px-0.5 sm:px-1.5 rounded-2xl border flex flex-col items-center justify-between gap-1.5 transition active:scale-95 ${d.isToday
+          ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 dark:border-emerald-600 shadow-xs ring-1 ring-emerald-500/20'
+          : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700'
+        }">
+            <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold block leading-none">${d.name}</span>
+            <span class="text-xs sm:text-sm font-bold ${d.isToday ? 'text-emerald-700 dark:text-emerald-300 font-black' : 'text-slate-700 dark:text-slate-200'} leading-none">${formatStdNum(d.dateNum)}</span>
+            <span class="min-h-[16px] flex items-center justify-center">
               ${d.pagesLogged > 0
-      ? `<span class="inline-block px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold leading-tight shadow-xs">+${formatStdNum(d.pagesLogged)}</span>`
-      : (d.isRecovered ? `<span class="text-[9px] text-teal-600 dark:text-teal-400 font-bold whitespace-nowrap">${t('recovered_badge', '🛡️ مستدرك')}</span>` : `<span class="text-[11px] text-slate-300 dark:text-slate-600">-</span>`)
-    }
-            </div>
-            <button onclick="toggleReviewDay('${d.key}')" title="${d.isRecovered
-      ? t('recovered_tooltip', 'يوم مستدرك تم إنقاذ سلسلته بواسطة رصيد الاستدراك 🛡️')
-      : (d.isMemorizedGoalMet
-        ? `${t('goal_met_tooltip_prefix', 'تم إنجاز هدف الحفظ')} (${formatStdNum(d.pagesLogged)} ${t('out_of', 'من')} ${formatStdNum(dailyTarget)} ${t('pages_unit', 'صفحة')})`
-        : (d.isReviewDone ? t('review_done_today_tooltip', 'تمت المراجعة لهذا اليوم') : (d.isToday ? t('click_to_log_review', 'انقر لتسجيل مراجعة هذا اليوم') : t('reading_only_log', 'سجل قراءة فقط'))))
-    }" class="w-5 h-5 rounded-md flex items-center justify-center transition ${d.isRecovered
-      ? 'bg-teal-600 text-white shadow-xs'
-      : (d.isMemorizedGoalMet
-        ? 'bg-emerald-600 text-white shadow-xs'
-        : (d.isReviewDone
-          ? 'bg-gold-500 text-white shadow-xs'
-          : (d.isDesignatedReviewDay
-            ? 'border border-dashed border-gold-400 text-gold-500 dark:text-gold-400 hover:bg-gold-50 dark:hover:bg-gold-950/30'
-            : 'text-slate-300 dark:text-slate-600 hover:text-emerald-500 border border-slate-200 dark:border-slate-700')))
-    }">
-              <i data-lucide="${d.isRecovered ? 'shield-check' : 'check'}" class="w-3 h-3 stroke-[2.5]"></i>
-            </button>
-          </div>
-        `).join('')}
+          ? `<span class="inline-block px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold leading-none shadow-xs">+${formatStdNum(d.pagesLogged)}</span>`
+          : (d.isRecovered ? `<span class="text-[10px] text-teal-600 dark:text-teal-400 font-bold leading-none">🛡️</span>` : `<span class="text-[11px] text-slate-300 dark:text-slate-600 leading-none">-</span>`)
+        }
+            </span>
+            <span class="w-7 h-7 rounded-xl flex items-center justify-center transition ${badgeCls}">
+              <i data-lucide="${d.isRecovered ? 'shield-check' : 'check'}" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+            </span>
+          </button>
+        `;
+    }).join('')}
       </div>
 
-      <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/60 dark:border-slate-800">
-        <span>${t('weekly_memorized_total', 'إجمالي حفظ الأسبوع:')} <b class="text-emerald-700 dark:text-emerald-400 font-bold">${formatStdNum(weekMemorizedTotal)}</b> ${t('pages_unit', 'صفحة')}</span>
-        <span>${t('completed_review_days', 'أيام مراجعة مكتملة:')} <b class="text-gold-600 dark:text-gold-400 font-bold">${formatStdNum(weekReviewedTotal)}</b> ${t('out_of', 'من')} ${formatStdNum(chosenReviewDaysCount)}</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <span>${t('weekly_memorized_total', 'إجمالي حفظ الأسبوع:')} <b class="text-emerald-700 dark:text-emerald-400 font-bold">${formatStdNum(weekMemorizedTotal)}</b> ${t('pages_unit', 'صفحة')}</span>
+          <span>${t('completed_review_days', 'مراجعة:')} <b class="text-gold-600 dark:text-gold-400 font-bold">${formatStdNum(weekReviewedTotal)}</b>/${formatStdNum(chosenReviewDaysCount)}</span>
+        </div>
+        <div class="flex items-center gap-2.5 text-[10px]">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>${t('save', 'حفظ')}</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gold-500 inline-block"></span>${t('plan_review_day_badge', 'مراجعة')}</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-600 inline-block"></span>${t('recovered_badge', 'مستدرك')}</span>
+        </div>
       </div>
     </div>
   `;
@@ -1714,7 +1724,7 @@ function renderPlanner() {
   let manualRecoveryAlertHtml = '';
   const firstActive = typeof getFirstActiveDate === 'function' ? getFirstActiveDate() : null;
   if (!isAutoMode && firstActive && (state.recoveryDays || 0) > 0) {
-    const yesterday = addDays(t, -1);
+    const yesterday = addDays(curDate, -1);
     const yesterdayKey = dayKey(yesterday);
     const isYesterdayActive = (state.log[yesterdayKey] > 0 || !!state.reviewLog[yesterdayKey] || (state.recoveredDates && !!state.recoveredDates[yesterdayKey]));
     if (yesterdayKey > firstActive && !isYesterdayActive) {
@@ -1795,32 +1805,45 @@ function renderPlanner() {
   }).join('');
 
   el.innerHTML = `
-    <div class="space-y-3 font-sans">
+    <div class="space-y-4 font-sans">
       ${streakHtml}
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2">
-          <span class="text-slate-500">${t('weekly_goal_label', 'الهدف الأسبوعي:')}</span>
-          <input type="number" step="any" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
-          <span class="text-slate-400">${t('pages_unit', 'صفحة')}</span>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
+          <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('weekly_goal_label', 'الهدف الأسبوعي:')}</span>
+          <div class="flex items-center gap-1.5">
+            <input type="number" step="any" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-slate-800 dark:text-white">
+            <span class="text-slate-400 text-[11px]">${t('pages_unit', 'صفحة')}</span>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-slate-500">${t('study_days_label', 'أيام الحفظ:')}</span>
-          <input type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
-          <span class="text-slate-400">${t('days_unit', 'أيام')}</span>
+        <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
+          <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('study_days_label', 'أيام الحفظ:')}</span>
+          <div class="flex items-center gap-1.5">
+            <input type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-slate-800 dark:text-white">
+            <span class="text-slate-400 text-[11px]">${t('days_unit', 'أيام')}</span>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
-          <span>${t('daily_target_label', 'الهدف اليومي:')}</span>
-          <input type="number" step="any" min="0" max="100" value="${state.goal > 0 ? dailyTarget : ''}" placeholder="0" onchange="setDailyGoal(this.value)" class="w-14 min-h-[34px] px-1.5 py-0.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-emerald-900 dark:text-emerald-200">
-          <span>${t('pages_unit', 'صفحة')}</span>
+        <div class="p-2.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 flex items-center justify-between gap-2">
+          <span class="text-emerald-800 dark:text-emerald-300 font-bold">${t('daily_target_label', 'الهدف اليومي:')}</span>
+          <div class="flex items-center gap-1.5">
+            <input type="number" step="any" min="0" max="100" value="${state.goal > 0 ? dailyTarget : ''}" placeholder="0" onchange="setDailyGoal(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-emerald-900 dark:text-emerald-200">
+            <span class="text-emerald-700 dark:text-emerald-400 text-[11px]">${t('pages_unit', 'صفحة')}</span>
+          </div>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
-        <span class="text-slate-500 ml-1">${t('designated_review_days', 'أيام المراجعة المخصصة')} (${formatStdNum(chosenReviewDaysCount)}):</span>
-        ${dayButtonsHtml}
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('designated_review_days', 'أيام المراجعة المخصصة')} (${formatStdNum(chosenReviewDaysCount)})</span>
+          <span class="text-[11px] text-slate-500">${t('today_pages_label', 'اليوم:')} <b class="text-slate-800 dark:text-white">${formatStdNum(today)}</b> ${t('pages_unit', 'صفحة')}</span>
+        </div>
+        <div class="grid grid-cols-7 sm:flex sm:flex-wrap gap-1 sm:gap-1.5">
+          ${dayButtonsHtml}
+        </div>
       </div>
-      <div class="text-[11px] text-slate-500">${t('today_pages_label', 'اليوم:')} <b class="text-slate-800 dark:text-white">${formatStdNum(today)}</b> ${t('pages_unit', 'صفحة')}</div>
+
       ${chartHtml}
-      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">${goalLine}</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${goalLine}</p>
       <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80">
         <div class="flex items-center justify-between gap-2 mb-1">
           <h3 class="text-xs font-bold text-slate-900 dark:text-white">${t('needs_review_title', 'تحتاج مراجعة')} ${due.length ? '(' + formatStdNum(due.length) + ')' : ''}</h3>

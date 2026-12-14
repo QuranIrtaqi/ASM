@@ -799,6 +799,8 @@ function toggleReviewDayOption(n) {
   else state.reviewDays.push(n);
   saveState();
   if (typeof renderPlanner === 'function') renderPlanner();
+  if (typeof renderTodayHifzPlan === 'function') renderTodayHifzPlan();
+  if (typeof renderTodaySummary === 'function') renderTodaySummary();
 }
 
 function markAllReviewed() {
