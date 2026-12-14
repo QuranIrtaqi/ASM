@@ -1307,10 +1307,14 @@ function togglePreviewDistractionFree(forceState = null) {
   if (headerBar) headerBar.classList.toggle('hidden', isPreviewDistractionFree);
   if (audioBar) audioBar.classList.toggle('hidden', isPreviewDistractionFree);
   if (footerBar) footerBar.classList.toggle('hidden', isPreviewDistractionFree);
-  if (exitPill) exitPill.classList.toggle('hidden', !isPreviewDistractionFree);
+  if (exitPill) {
+    exitPill.classList.toggle('hidden', !isPreviewDistractionFree);
+    const lbl = document.getElementById('previewDistractionPageLabel');
+    if (lbl) lbl.textContent = `${t('page', 'صفحة')} ${formatStdNum(currentPreviewPage)} / 604`;
+  }
   if (img) {
-    img.classList.toggle('max-h-[66vh]', !isPreviewDistractionFree);
-    img.classList.toggle('max-h-[86vh]', isPreviewDistractionFree);
+    img.classList.toggle('max-h-[70vh]', !isPreviewDistractionFree);
+    img.classList.toggle('max-h-[85vh]', isPreviewDistractionFree);
   }
 }
 
@@ -1417,6 +1421,8 @@ function updatePagePreviewUI() {
   }
 
   updatePagePreviewStatusButton();
+  const distLbl = document.getElementById('previewDistractionPageLabel');
+  if (distLbl) distLbl.textContent = `${t('page', 'صفحة')} ${formatStdNum(p)} / 604`;
 
   const spinner = document.getElementById('previewLoadingSpinner');
   const img = document.getElementById('previewPageImage');
