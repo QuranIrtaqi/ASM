@@ -171,7 +171,7 @@ function getDueReviewSurahs() {
   memorized.forEach(s => {
     const last = state.reviews[s.id];
     const interval = (state.surahIntervals && state.surahIntervals[s.id]) || REVIEW_DAYS;
-    
+
     if (last === t) {
       reviewedToday.push({ ...s, interval, lastReview: last, isReviewedToday: true });
     } else {
@@ -207,7 +207,7 @@ function getDueReviewSurahs() {
 function addMistakeToNotebook(q, chosenText) {
   if (!q || !q.ayahNum || !q.verse) return;
   if (!state.mistakesNotebook) state.mistakesNotebook = [];
-  
+
   const existingIdx = state.mistakesNotebook.findIndex(m => m.surahId === q.surahId && m.ayahNum === q.ayahNum);
   const mistakeObj = {
     id: 'mstk_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),

@@ -61,237 +61,260 @@ html.sepia-mode header {
   border-bottom-color: #e8ddc7 !important;
 }
 
-html.sepia-mode .bg-white,
-html.sepia-mode .bg-white\/95 {
-  background-color: #f5eedc !important;
-  border-color: #e7dac2 !important;
-  color: #382c1e !important;
-}
 
-html.sepia-mode .bg-slate-50,
-html.sepia-mode .bg-slate-50\/90 {
-  background-color: #eee4ce !important;
-  border-color: #decfae !important;
-}
+  html.sepia-mode .bg-white,
+  html.sepia-mode .bg-white\/95 {
+    background-color: #f5eedc !important;
+    border-color: #e7dac2 !important;
+    color: #382c1e !important;
+  }
 
-html.sepia-mode .bg-slate-100,
-html.sepia-mode .bg-slate-100\/80,
-html.sepia-mode .bg-slate-100\/90 {
-  background-color: #eae0c9 !important;
-  border-color: #d8c8a8 !important;
-}
 
-html.sepia-mode .bg-slate-200,
-html.sepia-mode .bg-slate-200\/80 {
-  background-color: #e2d5b8 !important;
-  border-color: #d1c09b !important;
-}
+    html.sepia-mode .bg-slate-50,
+    html.sepia-mode .bg-slate-50\/90 {
+      background-color: #eee4ce !important;
+      border-color: #decfae !important;
+    }
 
-html.sepia-mode .border-slate-200,
-html.sepia-mode .border-slate-100 {
-  border-color: #e2d4b7 !important;
-}
+    html.sepia-mode .bg-slate-100,
+    html.sepia-mode .bg-slate-100\/80,
+    html.sepia-mode .bg-slate-100\/90 {
+      background-color: #eae0c9 !important;
+      border-color: #d8c8a8 !important;
+    }
 
-html.sepia-mode .bg-emerald-50,
-html.sepia-mode .bg-emerald-50\/80 {
-  background-color: #eaf2e3 !important;
-}
+    html.sepia-mode .bg-slate-200,
+    html.sepia-mode .bg-slate-200\/80 {
+      background-color: #e2d5b8 !important;
+      border-color: #d1c09b !important;
+    }
 
-html.sepia-mode .text-slate-900,
-html.sepia-mode .text-slate-800 {
-  color: #2c1e12 !important;
-}
+    html.sepia-mode .border-slate-200,
+    html.sepia-mode .border-slate-100 {
+      border-color: #e2d4b7 !important;
+    }
 
-html.sepia-mode .text-slate-700,
-html.sepia-mode .text-slate-600 {
-  color: #4a3828 !important;
-}
+    html.sepia-mode .bg-emerald-50,
+    html.sepia-mode .bg-emerald-50\/80 {
+      background-color: #eaf2e3 !important;
+    }
 
-html.sepia-mode .text-slate-500,
-html.sepia-mode .text-slate-400 {
-  color: #79624b !important;
-}
+    html.sepia-mode .text-slate-900,
+    html.sepia-mode .text-slate-800 {
+      color: #2c1e12 !important;
+    }
 
-html.sepia-mode #mobileBottomNav {
-  background-color: rgba(251, 247, 238, 0.96) !important;
-  border-top-color: #e5d8be !important;
-}
+    html.sepia-mode .text-slate-700,
+    html.sepia-mode .text-slate-600 {
+      color: #4a3828 !important;
+    }
 
-/* ========================================================
+    html.sepia-mode .text-slate-500,
+    html.sepia-mode .text-slate-400 {
+      color: #79624b !important;
+    }
+
+    html.sepia-mode #mobileBottomNav {
+      background-color: rgba(251, 247, 238, 0.96) !important;
+      border-top-color: #e5d8be !important;
+    }
+
+    /* ========================================================
    2. SURAH & PAGE GRID ENHANCEMENTS
    ======================================================== */
-.page-box {
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-}
+    .page-box {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-.page-box:active {
-  transform: scale(0.92);
-}
+    .page-box:active {
+      transform: scale(0.92);
+    }
 
-.page-box:hover {
-  transform: translateY(-1px);
-}
+    .page-box:hover {
+      transform: translateY(-1px);
+    }
 
-/* Sticky Juz Jumper Bar */
-.sticky-juz-nav {
-  position: -webkit-sticky !important;
-  position: sticky !important;
-  top: 50px !important;
-  z-index: 35 !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.08) !important;
-}
+    /* Sticky Juz Jumper Bar */
+    .sticky-juz-nav {
+      position: -webkit-sticky !important;
+      position: sticky !important;
+      top: 50px !important;
+      z-index: 35 !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.08) !important;
+    }
 
-@media (min-width: 640px) {
-  .sticky-juz-nav {
-    top: 60px !important;
-  }
-}
+    @media (min-width: 640px) {
+      .sticky-juz-nav {
+        top: 60px !important;
+      }
+    }
 
-/* Active Juz Button Highlight */
-.juz-jumper-active {
-  background-color: #047857 !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 6px rgba(4, 120, 87, 0.3);
-}
+    /* Active Juz Button Highlight */
+    .juz-jumper-active {
+      background-color: #047857 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.3);
+    }
 
-/* In-Progress Surah Card Accent */
-.surah-card-in-progress {
-  border-color: #f59e0b !important;
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.5) 0%, rgba(255, 251, 235, 0.9) 100%);
-}
+    /* In-Progress Surah Card Accent */
+    .surah-card-in-progress {
+      border-color: #f59e0b !important;
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.5) 0%, rgba(255, 251, 235, 0.9) 100%);
+    }
 
-.dark .surah-card-in-progress {
-  border-color: #b45309 !important;
-  background: linear-gradient(135deg, rgba(120, 53, 15, 0.25) 0%, rgba(15, 23, 42, 0.9) 100%);
-}
+    .dark .surah-card-in-progress {
+      border-color: #b45309 !important;
+      background: linear-gradient(135deg, rgba(120, 53, 15, 0.25) 0%, rgba(15, 23, 42, 0.9) 100%);
+    }
 
-/* ========================================================
+    /* ========================================================
    3. TAMKEEN AUDIO RECITATION & SOUND WAVE ANIMATION
    ======================================================== */
-.audio-playing-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 14px;
-}
+    .audio-playing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 14px;
+    }
 
-.audio-playing-indicator span {
-  display: inline-block;
-  width: 3px;
-  background-color: #10b981;
-  border-radius: 9999px;
-  animation: audioWave 1s ease-in-out infinite alternate;
-}
+    .audio-playing-indicator span {
+      display: inline-block;
+      width: 3px;
+      background-color: #10b981;
+      border-radius: 9999px;
+      animation: audioWave 1s ease-in-out infinite alternate;
+    }
 
-.audio-playing-indicator span:nth-child(1) { height: 6px; animation-delay: 0.1s; }
-.audio-playing-indicator span:nth-child(2) { height: 14px; animation-delay: 0.3s; }
-.audio-playing-indicator span:nth-child(3) { height: 9px; animation-delay: 0.2s; }
-.audio-playing-indicator span:nth-child(4) { height: 12px; animation-delay: 0.4s; }
+    .audio-playing-indicator span:nth-child(1) {
+      height: 6px;
+      animation-delay: 0.1s;
+    }
 
-@keyframes audioWave {
-  0% { transform: scaleY(0.4); }
-  100% { transform: scaleY(1.2); }
-}
+    .audio-playing-indicator span:nth-child(2) {
+      height: 14px;
+      animation-delay: 0.3s;
+    }
 
-/* ========================================================
+    .audio-playing-indicator span:nth-child(3) {
+      height: 9px;
+      animation-delay: 0.2s;
+    }
+
+    .audio-playing-indicator span:nth-child(4) {
+      height: 12px;
+      animation-delay: 0.4s;
+    }
+
+    @keyframes audioWave {
+      0% {
+        transform: scaleY(0.4);
+      }
+
+      100% {
+        transform: scaleY(1.2);
+      }
+    }
+
+    /* ========================================================
    6. MOBILE BOTTOM SHEETS & PWA EXPERIENCE
    ======================================================== */
-@media (max-width: 639px) {
-  .mobile-bottom-sheet {
-    align-items: flex-end !important;
-    padding: 0 !important;
-  }
+    @media (max-width: 639px) {
+      .mobile-bottom-sheet {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
 
-  .mobile-bottom-sheet > div {
-    max-height: 88vh !important;
-    border-bottom-left-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-    width: 100% !important;
-    animation: bottomSheetSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-}
+      .mobile-bottom-sheet>div {
+        max-height: 88vh !important;
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        width: 100% !important;
+        animation: bottomSheetSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+    }
 
-@keyframes bottomSheetSlideUp {
-  from {
-    transform: translateY(100%);
-    opacity: 0.8;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
+    @keyframes bottomSheetSlideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.8;
+      }
 
-.drag-handle-pill {
-  width: 40px;
-  height: 4px;
-  background-color: rgba(148, 163, 184, 0.6);
-  border-radius: 9999px;
-  margin: 6px auto 10px auto;
-}
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
 
-/* Mobile Bottom Navigation active indicator */
-.mobile-nav-btn {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
+    .drag-handle-pill {
+      width: 40px;
+      height: 4px;
+      background-color: rgba(148, 163, 184, 0.6);
+      border-radius: 9999px;
+      margin: 6px auto 10px auto;
+    }
 
-.mobile-nav-btn:active {
-  transform: scale(0.92);
-}
+    /* Mobile Bottom Navigation active indicator */
+    .mobile-nav-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-/* Scrollbar polish */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+    .mobile-nav-btn:active {
+      transform: scale(0.92);
+    }
 
-::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.04);
-}
+    /* Scrollbar polish */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
 
-::-webkit-scrollbar-thumb {
-  background: #0d542b;
-  border-radius: 9999px;
-}
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.04);
+    }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: #15803d;
-}
+    ::-webkit-scrollbar-thumb {
+      background: #0d542b;
+      border-radius: 9999px;
+    }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+    .dark ::-webkit-scrollbar-thumb {
+      background: #15803d;
+    }
 
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
 
-/* ========================================================
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ========================================================
    INTERNATIONALIZATION & LTR ADAPTATIONS
    ======================================================== */
-html[dir="ltr"] {
-  text-align: left;
-}
+    html[dir="ltr"] {
+      text-align: left;
+    }
 
-html[dir="ltr"] body,
-html[dir="ltr"] .font-sans {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
+    html[dir="ltr"] body,
+    html[dir="ltr"] .font-sans {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
 
-/* Ensure Quranic calligraphy preserves right-to-left orientation and Amiri font */
-.quranic-verse,
-.font-quran {
-  direction: rtl !important;
-  text-align: center;
-  font-family: 'Amiri Quran', serif !important;
-}
+    /* Ensure Quranic calligraphy preserves right-to-left orientation and Amiri font */
+    .quranic-verse,
+    .font-quran {
+      direction: rtl !important;
+      text-align: center;
+      font-family: 'Amiri Quran', serif !important;
+    }
 
-/* Language selector button styling */
-.lang-btn {
-  user-select: none;
-  touch-action: manipulation;
-  cursor: pointer;
-}
+    /* Language selector button styling */
+    .lang-btn {
+      user-select: none;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
