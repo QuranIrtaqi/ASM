@@ -1660,14 +1660,13 @@
 
   <!-- Page Preview Modal -->
   <div id="pagePreviewModal"
-    class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-stretch sm:items-center justify-center p-0 sm:p-4">
     <div
-      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden font-sans">
-      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-2 -mb-1 sm:hidden"></div>
+      class="bg-white dark:bg-slate-900 border-0 sm:border sm:border-slate-200 dark:sm:border-slate-800 w-full max-w-lg h-[100dvh] sm:h-auto sm:max-h-[94vh] rounded-none sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden font-sans">
 
       <!-- Header -->
       <div id="previewHeaderBar"
-        class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0 transition-all">
+        class="flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 border-b border-slate-200 dark:border-slate-800 shrink-0 transition-all">
         <div class="flex items-center gap-2 min-w-0">
           <div
             class="p-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 shrink-0">
@@ -1768,7 +1767,7 @@
 
       <!-- Image Display Area -->
       <div id="previewScrollContainer"
-        class="flex-1 overflow-y-auto touch-pan-y p-1 sm:p-3 flex flex-col items-center justify-start bg-slate-100/80 dark:bg-slate-950 min-h-[300px] relative">
+        class="flex-1 min-h-0 overflow-hidden sm:overflow-y-auto touch-pan-y p-1 sm:p-2 flex flex-col items-center justify-center bg-slate-100/80 dark:bg-slate-950 relative">
         <div id="previewLoadingSpinner"
           class="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-slate-900/80 z-10">
           <div class="w-9 h-9 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
@@ -1776,9 +1775,9 @@
 
         <!-- Authentic Mushaf Paper Wrapper (White background ensures black Arabic font is always crisp and visible in both light & dark modes) -->
         <div
-          class="mt-0 mb-auto bg-white p-1 sm:p-2 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center max-w-full">
+          class="h-full max-h-full bg-white p-0.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center max-w-full">
           <img id="previewPageImage" src="" alt="صفحة المصحف" onclick="togglePreviewDistractionFree()"
-            class="max-w-full max-h-[70vh] object-contain rounded-lg bg-white block cursor-pointer select-none transition-all duration-200"
+            class="max-w-full max-h-full h-full w-auto object-contain rounded-lg bg-white block cursor-pointer select-none transition-all duration-200"
             onload="document.getElementById('previewLoadingSpinner').classList.add('hidden'); const sc = document.getElementById('previewScrollContainer'); if (sc) sc.scrollTop = 0;"
             onerror="handlePreviewImageError(this)">
         </div>

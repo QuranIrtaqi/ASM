@@ -1302,7 +1302,6 @@ function togglePreviewDistractionFree(forceState = null) {
   const audioBar = document.getElementById('pageAudioBar');
   const footerBar = document.getElementById('previewFooterBar');
   const exitPill = document.getElementById('btnPreviewExitDistractionFree');
-  const img = document.getElementById('previewPageImage');
 
   if (headerBar) headerBar.classList.toggle('hidden', isPreviewDistractionFree);
   if (audioBar) audioBar.classList.toggle('hidden', isPreviewDistractionFree);
@@ -1311,10 +1310,6 @@ function togglePreviewDistractionFree(forceState = null) {
     exitPill.classList.toggle('hidden', !isPreviewDistractionFree);
     const lbl = document.getElementById('previewDistractionPageLabel');
     if (lbl) lbl.textContent = `${t('page', 'صفحة')} ${formatStdNum(currentPreviewPage)} / 604`;
-  }
-  if (img) {
-    img.classList.toggle('max-h-[70vh]', !isPreviewDistractionFree);
-    img.classList.toggle('max-h-[85vh]', isPreviewDistractionFree);
   }
 }
 
@@ -1373,11 +1368,11 @@ function updatePagePreviewStatusButton() {
   if (!btn || !text) return;
   const isDone = !!state.memorizedPages[currentPreviewPage];
   if (isDone) {
-    btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-sm bg-emerald-700 text-white hover:bg-emerald-800 active:scale-95";
-    text.textContent = "تم الحفظ (انقر للإلغاء)";
+    btn.className = "flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm bg-emerald-700 text-white hover:bg-emerald-800 active:scale-95 whitespace-nowrap";
+    text.textContent = t('memorized', 'تم الحفظ');
   } else {
-    btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-100 hover:text-emerald-800 dark:hover:bg-emerald-950 active:scale-95 border border-slate-300 dark:border-slate-700";
-    text.textContent = "تحديد كمحفوظ";
+    btn.className = "flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-100 hover:text-emerald-800 dark:hover:bg-emerald-950 active:scale-95 border border-slate-300 dark:border-slate-700 whitespace-nowrap";
+    text.textContent = t('save', 'حفظ');
   }
 }
 
