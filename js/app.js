@@ -1584,13 +1584,31 @@ function renderPlanner() {
   const dateLocale = (currentLang === 'en') ? 'en-US' : (currentLang === 'it' ? 'it-IT' : 'ar-EG-u-nu-latn');
 
   let goalLine = '';
+  const heroGoalEl = document.getElementById('heroGoalNotice');
   if (state.goal > 0) {
     const weeklyRate = state.goal * (studyDays / 7);
     const daysNeeded = weeklyRate > 0 ? Math.ceil(left / (state.goal / 7)) : Infinity;
     const fin = isFinite(daysNeeded) ? addDays(curDate, daysNeeded).toLocaleDateString(dateLocale, { year: 'numeric', month: 'long', day: 'numeric' }) : t('unspecified', 'غير محدد');
     goalLine = `${t('weekly_goal_label', 'الهدف:')} <b class="text-slate-800 dark:text-white">${formatStdNum(state.goal)}</b> ${t('pages_per_week', 'صفحة/أسبوع')} (${t('rate_prefix', 'بمعدل')} <b class="text-emerald-700 dark:text-emerald-400">${formatStdNum(dailyTarget)}</b> ${t('pages_per_day', 'صفحة/يوم')}) • ${t('est_completion', 'الختم المتوقع:')} <b class="text-emerald-700 dark:text-emerald-400">${fin}</b>`;
+    if (heroGoalEl) {
+      heroGoalEl.classList.remove('hidden');
+      heroGoalEl.innerHTML = `
+        <span class="flex items-center gap-1.5">
+          <i data-lucide="target" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i>
+          <span>${t('weekly_goal_label', 'الهدف الأسبوعي:')} <b class="text-gold-300 font-bold">${formatStdNum(state.goal)}</b> ${t('pages_per_week', 'صفحة/أسبوع')} (${formatStdNum(dailyTarget)} ${t('pages_per_day', 'صفحة/يوم')})</span>
+        </span>
+        <span class="flex items-center gap-1.5">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+          <span>${t('est_completion', 'الختم المتوقع:')} <b class="text-gold-300 font-bold">${fin}</b></span>
+        </span>
+      `;
+    }
   } else {
     goalLine = t('goal_line_empty', 'حدد هدفك الأسبوعي لحساب موعد الختم المتوقع.');
+    if (heroGoalEl) {
+      heroGoalEl.classList.add('hidden');
+      heroGoalEl.innerHTML = '';
+    }
   }
 
   const offset = state.weekOffset || 0;
@@ -1712,7 +1730,6 @@ function renderPlanner() {
           <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-600 inline-block"></span>${t('recovered_badge', 'مستدرك')}</span>
         </div>
       </div>
-      <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed pt-1.5 border-t border-slate-200/60 dark:border-slate-800/80">${goalLine}</p>
     </div>
   `;
 
