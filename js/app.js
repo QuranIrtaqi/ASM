@@ -1717,27 +1717,27 @@ function renderPlanner() {
   const weekGoalPct = state.goal > 0 ? Math.min(100, Math.round((weekMemorizedTotal / state.goal) * 100)) : Math.round((weekActiveDaysCount / 7) * 100);
 
   const chartHtml = `
-    <div id="weeklyProgressCard" class="relative overflow-hidden bg-gradient-to-br from-white via-emerald-50/25 to-slate-50 dark:from-slate-900 dark:via-emerald-950/20 dark:to-slate-900/90 p-4 sm:p-5 rounded-3xl border border-emerald-200/70 dark:border-emerald-800/50 shadow-sm space-y-4">
+    <div id="weeklyProgressCard" class="relative overflow-hidden bg-gradient-to-br from-white via-emerald-50/25 to-slate-50 dark:from-slate-900 dark:via-emerald-950/20 dark:to-slate-900/90 p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-emerald-200/70 dark:border-emerald-800/50 shadow-xs space-y-3.5">
       <!-- Top Header & Week Switcher -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-900/20 shrink-0">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-900/20 shrink-0">
             <i data-lucide="calendar" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="font-black text-slate-900 dark:text-white text-sm sm:text-base leading-tight truncate">${t('weekly_progress_title', 'سجل إنجاز الأسبوع')}</h3>
+            <h3 class="font-black text-slate-900 dark:text-white text-xs sm:text-base leading-tight">${t('weekly_progress_title', 'سجل إنجاز الأسبوع')}</h3>
             <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mt-0.5">${weekRangeLabel}</span>
           </div>
         </div>
 
         <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shrink-0">
-          <button type="button" onclick="changePlannerWeek(-1)" title="${t('prev_week_title', 'الأسبوع السابق')}" class="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
+          <button type="button" onclick="changePlannerWeek(-1)" title="${t('prev_week_title', 'الأسبوع السابق')}" class="min-h-[32px] min-w-[30px] flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
             <i data-lucide="${currentLang === 'ar' ? 'chevron-right' : 'chevron-left'}" class="w-4 h-4"></i>
           </button>
-          <button type="button" onclick="changePlannerWeek(0)" title="${t('current_week_title', 'الأسبوع الحالي')}" class="min-h-[34px] px-2.5 rounded-lg text-xs font-bold ${isCurrentWeek ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700'} transition active:scale-95">
+          <button type="button" onclick="changePlannerWeek(0)" title="${t('current_week_title', 'الأسبوع الحالي')}" class="min-h-[32px] px-2 rounded-lg text-[11px] sm:text-xs font-bold ${isCurrentWeek ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700'} transition active:scale-95">
             ${t('current_week_badge', 'الحالي')}
           </button>
-          <button type="button" onclick="changePlannerWeek(1)" ${isCurrentWeek ? 'disabled' : ''} title="${t('next_week_title', 'الأسبوع التالي')}" class="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95 ${isCurrentWeek ? 'opacity-30 cursor-not-allowed' : ''}">
+          <button type="button" onclick="changePlannerWeek(1)" ${isCurrentWeek ? 'disabled' : ''} title="${t('next_week_title', 'الأسبوع التالي')}" class="min-h-[32px] min-w-[30px] flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95 ${isCurrentWeek ? 'opacity-30 cursor-not-allowed' : ''}">
             <i data-lucide="${currentLang === 'ar' ? 'chevron-left' : 'chevron-right'}" class="w-4 h-4"></i>
           </button>
         </div>
@@ -1746,27 +1746,25 @@ function renderPlanner() {
       <!-- Summary Chips + Weekly Goal Bar -->
       <div class="space-y-2.5">
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="px-3 py-2 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
-            <span class="text-slate-500 dark:text-slate-400 font-semibold text-[11px]">${t('weekly_memorized_total', 'حفظ الأسبوع')}</span>
-            <span class="font-black text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm">${formatStdNum(weekMemorizedTotal)}${state.goal > 0 ? `<span class="text-[11px] font-semibold text-slate-400">/${formatStdNum(state.goal)}</span>` : ''} <span class="text-[10px] font-semibold">${t('p_short', 'ص')}</span></span>
+          <div class="px-3 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex flex-col gap-0.5">
+            <span class="text-slate-500 dark:text-slate-400 font-semibold text-[11px] leading-tight">${t('weekly_memorized_total', 'حفظ الأسبوع')}</span>
+            <span class="font-black text-emerald-700 dark:text-emerald-300 text-sm whitespace-nowrap">${formatStdNum(weekMemorizedTotal)}${state.goal > 0 ? `<span class="text-xs font-semibold text-slate-400">/${formatStdNum(state.goal)}</span>` : ''} <span class="text-[11px] font-semibold">${t('pages_unit', 'صفحة')}</span></span>
           </div>
-          <div class="px-3 py-2 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
-            <span class="text-slate-500 dark:text-slate-400 font-semibold text-[11px]">${t('completed_review_days', 'المراجعة')}</span>
-            <span class="font-black text-amber-600 dark:text-gold-400 text-xs sm:text-sm">${formatStdNum(weekReviewedTotal)}<span class="text-[11px] font-semibold text-slate-400">/${formatStdNum(chosenReviewDaysCount)}</span></span>
+          <div class="px-3 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex flex-col gap-0.5">
+            <span class="text-slate-500 dark:text-slate-400 font-semibold text-[11px] leading-tight">${t('completed_review_days', 'المراجعة')}</span>
+            <span class="font-black text-amber-600 dark:text-gold-400 text-sm whitespace-nowrap">${formatStdNum(weekReviewedTotal)}<span class="text-xs font-semibold text-slate-400">/${formatStdNum(chosenReviewDaysCount)}</span> <span class="text-[11px] font-semibold text-slate-400">${t('days_unit', 'أيام')}</span></span>
           </div>
         </div>
 
         ${state.goal > 0 ? `
-          <div class="space-y-1">
-            <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-l from-emerald-500 via-teal-500 to-gold-400 rounded-full transition-all duration-500" style="width: ${weekGoalPct}%"></div>
-            </div>
+          <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-l from-emerald-500 via-teal-500 to-gold-400 rounded-full transition-all duration-500" style="width: ${weekGoalPct}%"></div>
           </div>
         ` : ''}
       </div>
 
       <!-- 7-Day Interactive Strip -->
-      <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs">
+      <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs">
         ${weekDays.map(d => {
     const tooltip = d.isRecovered
       ? t('recovered_tooltip', 'يوم مستدرك تم إنقاذ سلسلته بواسطة رصيد الاستدراك 🛡️')
@@ -1789,27 +1787,26 @@ function renderPlanner() {
 
     let statusIndicatorHtml = '';
     if (d.isRecovered) {
-      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-xs"><i data-lucide="shield-check" class="w-3.5 h-3.5 stroke-[2.5]"></i></span>`;
+      statusIndicatorHtml = `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-xs"><i data-lucide="shield-check" class="w-3.5 h-3.5 stroke-[2.5]"></i></span>`;
     } else if (d.isMemorizedGoalMet || d.pagesLogged > 0) {
-      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.8]"></i></span>`;
+      statusIndicatorHtml = `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.8]"></i></span>`;
     } else if (d.isReviewDone) {
-      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full bg-gold-500 text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.8]"></i></span>`;
+      statusIndicatorHtml = `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gold-500 text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.8]"></i></span>`;
     } else if (d.isDesignatedReviewDay) {
-      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full border-2 border-dashed border-gold-400 dark:border-gold-500/70 text-gold-600 dark:text-gold-400 flex items-center justify-center"><i data-lucide="rotate-ccw" class="w-3 h-3"></i></span>`;
+      statusIndicatorHtml = `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-dashed border-gold-400 dark:border-gold-500/70 text-gold-600 dark:text-gold-400 flex items-center justify-center"><i data-lucide="rotate-ccw" class="w-3 h-3"></i></span>`;
     } else {
-      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full ${d.isToday ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300 dark:bg-slate-600'}"></span></span>`;
+      statusIndicatorHtml = `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full ${d.isToday ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300 dark:bg-slate-600'}"></span></span>`;
     }
 
     return `
           <button type="button" onclick="toggleReviewDay('${d.key}')" title="${tooltip}"
-            class="cursor-pointer py-2.5 px-1 rounded-2xl border flex flex-col items-center justify-between gap-1.5 transition-all active:scale-95 relative ${tileSurface}">
-            ${d.isToday ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute top-1.5 end-1.5"></span>` : ''}
-            <span class="text-[10px] sm:text-[11px] ${d.isToday ? 'text-emerald-700 dark:text-emerald-300 font-extrabold' : 'text-slate-500 dark:text-slate-400 font-semibold'} block leading-none truncate max-w-full">${d.name}</span>
+            class="cursor-pointer py-2 px-0.5 rounded-2xl border flex flex-col items-center justify-between gap-1.5 transition-all active:scale-95 ${tileSurface}">
+            <span class="text-[9.5px] sm:text-[11px] tracking-tighter ${d.isToday ? 'text-emerald-700 dark:text-emerald-300 font-extrabold' : 'text-slate-500 dark:text-slate-400 font-semibold'} block leading-none whitespace-nowrap">${d.name}</span>
             <span class="text-xs sm:text-sm ${d.isToday ? 'text-emerald-800 dark:text-emerald-200 font-black' : 'text-slate-800 dark:text-slate-200 font-bold'} leading-none">${formatStdNum(d.dateNum)}</span>
-            <span class="min-h-[16px] flex items-center justify-center">
+            <span class="min-h-[14px] flex items-center justify-center">
               ${d.pagesLogged > 0
-        ? `<span class="inline-block px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-bold leading-none shadow-xs">+${formatStdNum(d.pagesLogged)}</span>`
-        : (d.isRecovered ? `<span class="text-[10px] leading-none">🛡️</span>` : `<span class="text-[10px] text-slate-300 dark:text-slate-700 leading-none">·</span>`)
+        ? `<span class="inline-block px-1 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold leading-none shadow-xs">+${formatStdNum(d.pagesLogged)}</span>`
+        : (d.isRecovered ? `<span class="text-[9.5px] leading-none">🛡️</span>` : `<span class="text-[10px] text-slate-300 dark:text-slate-700 leading-none">·</span>`)
       }
             </span>
             ${statusIndicatorHtml}
@@ -1859,17 +1856,17 @@ function renderPlanner() {
 
   const streakHtml = `
     <div class="bg-gradient-to-br from-amber-500/10 via-emerald-500/5 to-teal-500/10 p-3 sm:p-3.5 rounded-2xl border-2 border-amber-500/30 dark:border-amber-400/20 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">${badgeIcon}</span>
-          <div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-2xl shrink-0">${badgeIcon}</span>
+          <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">${badgeTitle}</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">${t('daily_consistency_streak', 'سلسلة ثبات يومي:')} <b class="text-amber-600 dark:text-amber-400 font-bold text-xs sm:text-sm">${formatStdNum(streak)}</b> ${t('days_streak_fire', 'يوم متتالي 🔥')}</p>
           </div>
         </div>
-        <div class="text-left font-sans">
+        <div class="text-left font-sans shrink-0">
           <span class="text-[10px] text-slate-400 block">${motivator.nextTier ? t('days_remaining_to', 'باقي {n} أيام لـ').replace('{n}', formatStdNum(motivator.daysRemaining)) : t('highest_tier', 'الدرجة العليا')}</span>
           <span class="text-xs font-bold text-amber-700 dark:text-amber-300">${motivator.nextTier ? motivator.nextTier.title : t('crowned_with_dignity', '👑 متوج بالوقار')}</span>
         </div>
@@ -1909,79 +1906,11 @@ function renderPlanner() {
     </div>
   `;
 
-  const reviewDayNamesAr = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
-  const reviewDayNamesEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const reviewDayNamesIt = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
-  const reviewDayNames = (currentLang === 'en') ? reviewDayNamesEn : (currentLang === 'it' ? reviewDayNamesIt : reviewDayNamesAr);
-
-  const dayButtonsHtml = [0, 1, 2, 3, 4, 5, 6].map(d => {
-    const active = (state.reviewDays || []).includes(d);
-    return `<button type="button" onclick="toggleReviewDayOption(${d})" class="min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ${active ? 'bg-emerald-700 text-white border-emerald-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200'}">${reviewDayNames[d]}</button>`;
-  }).join('');
-
-  const hasConfig = (state.goal > 0) || (state.reviewDays && state.reviewDays.length > 0);
-  const showConfig = (isPlannerConfigExpanded === null) ? !hasConfig : isPlannerConfigExpanded;
-  const configSummary = state.goal > 0
-    ? `${formatStdNum(dailyTarget)} ${t('pages_per_day', 'صفحة/يوم')} • ${formatStdNum(chosenReviewDaysCount)} ${t('days_unit', 'أيام')}`
-    : `${formatStdNum(chosenReviewDaysCount)} ${t('days_unit', 'أيام')}`;
-
   el.innerHTML = `
-    <div class="space-y-4 font-sans">
+    <div class="space-y-3.5 font-sans">
       ${chartHtml}
 
       ${streakHtml}
-
-      <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 overflow-hidden">
-        <button type="button" onclick="togglePlannerConfig()"
-          class="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition">
-          <span class="flex items-center gap-2">
-            <i data-lucide="sliders" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-            <span>${t('planner_settings_toggle', 'إعدادات الهدف والمراجعة')}</span>
-          </span>
-          <span class="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            <span>${configSummary}</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 transition-transform ${showConfig ? 'rotate-180' : ''}"></i>
-          </span>
-        </button>
-
-        <div class="${showConfig ? 'block' : 'hidden'} p-3.5 pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
-              <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('weekly_goal_label', 'الهدف الأسبوعي:')}</span>
-              <div class="flex items-center gap-1.5">
-                <input type="number" step="any" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
-                <span class="text-slate-400 text-[11px]">${t('pages_unit', 'صفحة')}</span>
-              </div>
-            </div>
-            <div class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
-              <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('study_days_label', 'أيام الحفظ:')}</span>
-              <div class="flex items-center gap-1.5">
-                <input type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
-                <span class="text-slate-400 text-[11px]">${t('days_unit', 'أيام')}</span>
-              </div>
-            </div>
-            <div class="p-2.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 flex items-center justify-between gap-2">
-              <span class="text-emerald-800 dark:text-emerald-300 font-bold">${t('daily_target_label', 'الهدف اليومي:')}</span>
-              <div class="flex items-center gap-1.5">
-                <input type="number" step="any" min="0" max="100" value="${state.goal > 0 ? dailyTarget : ''}" placeholder="0" onchange="setDailyGoal(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-emerald-900 dark:text-emerald-200">
-                <span class="text-emerald-700 dark:text-emerald-400 text-[11px]">${t('pages_unit', 'صفحة')}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('designated_review_days', 'أيام المراجعة المخصصة')} (${formatStdNum(chosenReviewDaysCount)})</span>
-              <span class="text-[11px] text-slate-500">${t('today_pages_label', 'اليوم:')} <b class="text-slate-800 dark:text-white">${formatStdNum(today)}</b> ${t('pages_unit', 'صفحة')}</span>
-            </div>
-            <div class="grid grid-cols-7 sm:flex sm:flex-wrap gap-1 sm:gap-1.5">
-              ${dayButtonsHtml}
-            </div>
-          </div>
-
-          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${goalLine}</p>
-        </div>
-      </div>
 
       <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80">
         <div class="flex items-center justify-between gap-2 mb-1">
@@ -2508,9 +2437,13 @@ function setPlanPacePreset(val) {
 function submitHifzPlanForm() {
   const pageEl = document.getElementById('planStartPageInput');
   const paceEl = document.getElementById('planPagesPerDayInput');
+  const studyDaysEl = document.getElementById('planStudyDaysInput');
   const startPage = Math.min(604, Math.max(1, parseInt(pageEl ? pageEl.value : 1) || 1));
   const paceRaw = parseFloat(String(paceEl ? paceEl.value : 1).replace(',', '.')) || 1;
   const pagesPerDay = Math.min(20, Math.max(0.25, Math.round(paceRaw * 100) / 100));
+  if (studyDaysEl) {
+    state.studyDays = Math.min(7, Math.max(1, parseInt(studyDaysEl.value) || 7));
+  }
 
   isEditingHifzPlan = false;
   saveHifzPlan({
@@ -2529,6 +2462,17 @@ function renderTodayHifzPlan() {
   if (!plan.enabled || isEditingHifzPlan) {
     const curJuz = getJuzForPage(plan.startPage);
     const curSurah = SURAHS.find(s => plan.startPage >= s.startPage && plan.startPage <= s.endPage) || SURAHS[0];
+    const currentLang = (typeof getAppLanguage === 'function') ? getAppLanguage() : 'ar';
+    const reviewDayNamesAr = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+    const reviewDayNamesEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const reviewDayNamesIt = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+    const reviewDayNames = (currentLang === 'en') ? reviewDayNamesEn : (currentLang === 'it' ? reviewDayNamesIt : reviewDayNamesAr);
+    const chosenReviewDaysCount = (state.reviewDays && state.reviewDays.length > 0) ? state.reviewDays.length : 0;
+    const planDayButtonsHtml = [0, 1, 2, 3, 4, 5, 6].map(d => {
+      const active = (state.reviewDays || []).includes(d);
+      return `<button type="button" onclick="toggleReviewDayOption(${d})" class="min-h-[36px] px-1.5 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition border ${active ? 'bg-emerald-700 text-white border-emerald-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200'}">${reviewDayNames[d]}</button>`;
+    }).join('');
+    const estWeeklyGoal = Math.round(plan.pagesPerDay * (state.studyDays || 7) * 100) / 100;
 
     const juzOptions = AJZA.map(j => `<option value="${j.juz}" ${j.juz === curJuz ? 'selected' : ''}>${t('juz', 'الجزء')} ${formatStdNum(j.juz)} (${j.name} - ${t('p_short', 'ص')} ${formatStdNum(j.start)})</option>`).join('');
     const surahOptions = SURAHS.map(s => `<option value="${s.id}" ${s.id === curSurah.id ? 'selected' : ''}>${formatStdNum(s.id)}. ${s.name} (${t('p_short', 'ص')} ${formatStdNum(s.startPage)})</option>`).join('');
@@ -2582,6 +2526,29 @@ function renderTodayHifzPlan() {
               <button type="button" onclick="setPlanPacePreset(0.5)" class="flex-1 min-h-[34px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-xs font-bold text-slate-700 dark:text-slate-300">0.5 ${t('p_short', 'ص')}</button>
               <button type="button" onclick="setPlanPacePreset(1)" class="flex-1 min-h-[34px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-xs font-bold text-slate-700 dark:text-slate-300">1 ${t('p_short', 'ص')}</button>
               <button type="button" onclick="setPlanPacePreset(2)" class="flex-1 min-h-[34px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-xs font-bold text-slate-700 dark:text-slate-300">2 ${t('p_short', 'ص')}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Goal & Review Days Settings (Unified inside Daily Hifz Plan) -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
+              <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('study_days_label', 'أيام الحفظ:')}</span>
+              <input id="planStudyDaysInput" type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-14 min-h-[36px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-slate-800 dark:text-white">
+            </div>
+            <div class="p-2.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 flex items-center justify-between gap-2">
+              <span class="text-emerald-800 dark:text-emerald-300 font-semibold">${t('weekly_goal_label', 'الهدف الأسبوعي:')}</span>
+              <span class="font-black text-emerald-800 dark:text-emerald-200 text-sm whitespace-nowrap">${formatStdNum(state.goal || estWeeklyGoal)} <span class="text-[10px] font-semibold">${t('p_short', 'ص')}</span></span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('designated_review_days', 'أيام المراجعة المخصصة')} (${formatStdNum(chosenReviewDaysCount)})</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
+              ${planDayButtonsHtml}
             </div>
           </div>
         </div>
@@ -2862,11 +2829,19 @@ function switchMode(mode, shouldScroll = true) {
     }
   });
 
-  if (viewToday) viewToday.classList.add('hidden');
-  if (viewSurahs) viewSurahs.classList.add('hidden');
-  if (viewPages) viewPages.classList.add('hidden');
-  if (viewJuz) viewJuz.classList.add('hidden');
-  if (viewTamkeen) viewTamkeen.classList.add('hidden');
+  [viewToday, viewSurahs, viewPages, viewJuz, viewTamkeen].forEach(v => {
+    if (v) {
+      v.classList.add('hidden');
+      v.classList.remove('view-enter');
+    }
+  });
+
+  const revealView = (v) => {
+    if (!v) return;
+    v.classList.remove('hidden');
+    void v.offsetWidth;
+    v.classList.add('view-enter');
+  };
 
   if (mode === 'today') {
     if (tabToday) {
@@ -2878,7 +2853,7 @@ function switchMode(mode, shouldScroll = true) {
       mobileTabs.today.classList.add(...mobileActiveClasses);
       mobileTabs.today.classList.remove(...mobileInactiveClasses);
     }
-    if (viewToday) viewToday.classList.remove('hidden');
+    revealView(viewToday);
     renderTodayHifzPlan();
     renderPlanner();
     renderDailyWard();
@@ -2892,7 +2867,7 @@ function switchMode(mode, shouldScroll = true) {
       mobileTabs.surah.classList.add(...mobileActiveClasses);
       mobileTabs.surah.classList.remove(...mobileInactiveClasses);
     }
-    if (viewSurahs) viewSurahs.classList.remove('hidden');
+    revealView(viewSurahs);
     renderSurahs();
   } else if (mode === 'page') {
     if (tabPage) {
@@ -2904,7 +2879,7 @@ function switchMode(mode, shouldScroll = true) {
       mobileTabs.page.classList.add(...mobileActiveClasses);
       mobileTabs.page.classList.remove(...mobileInactiveClasses);
     }
-    if (viewPages) viewPages.classList.remove('hidden');
+    revealView(viewPages);
     renderPages();
   } else if (mode === 'juz') {
     if (tabJuz) {
@@ -2916,7 +2891,7 @@ function switchMode(mode, shouldScroll = true) {
       mobileTabs.juz.classList.add(...mobileActiveClasses);
       mobileTabs.juz.classList.remove(...mobileInactiveClasses);
     }
-    if (viewJuz) viewJuz.classList.remove('hidden');
+    revealView(viewJuz);
     renderJuz();
   } else if (mode === 'tamkeen') {
     if (tabTamkeen) {
@@ -2929,7 +2904,7 @@ function switchMode(mode, shouldScroll = true) {
       mobileTabs.tamkeen.classList.remove(...mobileInactiveClasses);
     }
     if (viewTamkeen) {
-      viewTamkeen.classList.remove('hidden');
+      revealView(viewTamkeen);
       renderTamkeenQuiz();
     }
   }
