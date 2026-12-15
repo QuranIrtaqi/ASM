@@ -363,7 +363,7 @@ async function triggerInstallFlow() {
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
         updateInstallUI();
-        showToast("تم طلب تثبيت التطبيق بنجاح!");
+        showToast(t('toast_install_requested', 'تم طلب تثبيت التطبيق بنجاح!'));
       }
       deferredPrompt = null;
     } catch (e) {
@@ -386,7 +386,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
   updateInstallUI();
-  showToast("تم تثبيت التطبيق بنجاح على شاشتك الرئيسية!");
+  showToast(t('toast_install_completed', 'تم تثبيت التطبيق بنجاح على شاشتك الرئيسية!'));
 });
 
 // ==========================================
@@ -962,7 +962,7 @@ function markWholeJuz(juzNumber, isMemorized) {
   saveState();
   renderAll();
   if (isMemorized) launchConfetti();
-  showToast(`تم ${isMemorized ? 'تحديد' : 'إلغاء'} الجزء ${formatStdNum(juzNumber)} بنجاح!`);
+  showToast(isMemorized ? t('toast_juz_marked', { juz: formatStdNum(juzNumber) }) : t('toast_juz_unmarked', { juz: formatStdNum(juzNumber) }));
 }
 
 function applyPageRange(isMemorized) {
@@ -973,7 +973,7 @@ function applyPageRange(isMemorized) {
   const end = parseInt(endInput.value);
 
   if (isNaN(start) || isNaN(end) || start < 1 || end > 604 || start > end) {
-    showToast("يرجى إدخال نطاق صفحات صحيح بين 1 و 604");
+    showToast(t('toast_invalid_page_range', 'يرجى إدخال نطاق صفحات صحيح بين 1 و 604'));
     return;
   }
 
@@ -1011,7 +1011,7 @@ function applyPageRange(isMemorized) {
   saveState();
   renderAll();
   if (isMemorized && changedCount > 0) launchConfetti();
-  showToast(`تم ${isMemorized ? 'تحديد' : 'إلغاء'} الصفحات (من ${formatStdNum(start)} إلى ${formatStdNum(end)}) بنجاح!`);
+  showToast(isMemorized ? t('toast_range_marked', { start: formatStdNum(start), end: formatStdNum(end) }) : t('toast_range_unmarked', { start: formatStdNum(start), end: formatStdNum(end) }));
 }
 
 // ==========================================
@@ -1177,7 +1177,7 @@ function playPageAyahAtIndex(index) {
     } else {
       stopPageAudio();
       if (typeof showToast === 'function') {
-        showToast(`اكتملت تلاوة صفحة ${formatStdNum(currentPreviewPage)} بحمد الله.`);
+        showToast(t('toast_page_audio_done', { page: formatStdNum(currentPreviewPage) }));
       }
     }
   };
@@ -1188,7 +1188,7 @@ function playPageAyahAtIndex(index) {
       playPageAyahAtIndex(currentPlayingAyahIndex + 1);
     } else {
       stopPageAudio();
-      if (typeof showToast === 'function') showToast("تعذر تشغيل الصوت للآية الحالية");
+      if (typeof showToast === 'function') showToast(t('toast_audio_error', 'تعذر تشغيل الصوت، تأكد من الاتصال بالإنترنت.'));
     }
   };
 
@@ -1220,7 +1220,7 @@ async function startPlayingCurrentPreviewPage(fromIndex = 0) {
     isPageAudioLoading = false;
     stopPageAudio();
     if (typeof showToast === 'function') {
-      showToast("تعذر تحميل تلاوة الصفحة، تأكد من الاتصال بالإنترنت.");
+      showToast(t('toast_audio_error', 'تعذر تشغيل الصوت، تأكد من الاتصال بالإنترنت.'));
     }
   }
 }
@@ -1275,7 +1275,7 @@ function changePageReciter(reciterId) {
   } catch (e) { }
   const reciter = PAGE_RECITERS.find(r => r.id === reciterId);
   if (typeof showToast === 'function') {
-    showToast(`تم تعيين القارئ: ${reciter ? reciter.name : reciterId}`);
+    showToast(t('toast_reciter_set', { name: reciter ? reciter.name : reciterId }));
   }
   if (isPageAudioPlaying) {
     startPlayingCurrentPreviewPage(currentPlayingAyahIndex);
@@ -1822,50 +1822,74 @@ function renderPlanner() {
     return `<button type="button" onclick="toggleReviewDayOption(${d})" class="min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ${active ? 'bg-emerald-700 text-white border-emerald-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200'}">${reviewDayNames[d]}</button>`;
   }).join('');
 
+  const hasConfig = (state.goal > 0) || (state.reviewDays && state.reviewDays.length > 0);
+  const showConfig = (isPlannerConfigExpanded === null) ? !hasConfig : isPlannerConfigExpanded;
+  const configSummary = state.goal > 0
+    ? `${formatStdNum(dailyTarget)} ${t('pages_per_day', 'صفحة/يوم')} • ${formatStdNum(chosenReviewDaysCount)} ${t('days_unit', 'أيام')}`
+    : `${formatStdNum(chosenReviewDaysCount)} ${t('days_unit', 'أيام')}`;
+
   el.innerHTML = `
     <div class="space-y-4 font-sans">
+      ${chartHtml}
+
       ${streakHtml}
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-        <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
-          <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('weekly_goal_label', 'الهدف الأسبوعي:')}</span>
-          <div class="flex items-center gap-1.5">
-            <input type="number" step="any" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-slate-800 dark:text-white">
-            <span class="text-slate-400 text-[11px]">${t('pages_unit', 'صفحة')}</span>
+      <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 overflow-hidden">
+        <button type="button" onclick="togglePlannerConfig()"
+          class="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition">
+          <span class="flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+            <span>${t('planner_settings_toggle', 'إعدادات الهدف والمراجعة')}</span>
+          </span>
+          <span class="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <span>${configSummary}</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 transition-transform ${showConfig ? 'rotate-180' : ''}"></i>
+          </span>
+        </button>
+
+        <div class="${showConfig ? 'block' : 'hidden'} p-3.5 pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
+              <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('weekly_goal_label', 'الهدف الأسبوعي:')}</span>
+              <div class="flex items-center gap-1.5">
+                <input type="number" step="any" min="0" max="604" value="${state.goal || ''}" placeholder="0" onchange="setGoal(this.value)" class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
+                <span class="text-slate-400 text-[11px]">${t('pages_unit', 'صفحة')}</span>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
+              <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('study_days_label', 'أيام الحفظ:')}</span>
+              <div class="flex items-center gap-1.5">
+                <input type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-sm font-bold text-slate-800 dark:text-white">
+                <span class="text-slate-400 text-[11px]">${t('days_unit', 'أيام')}</span>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 flex items-center justify-between gap-2">
+              <span class="text-emerald-800 dark:text-emerald-300 font-bold">${t('daily_target_label', 'الهدف اليومي:')}</span>
+              <div class="flex items-center gap-1.5">
+                <input type="number" step="any" min="0" max="100" value="${state.goal > 0 ? dailyTarget : ''}" placeholder="0" onchange="setDailyGoal(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                <span class="text-emerald-700 dark:text-emerald-400 text-[11px]">${t('pages_unit', 'صفحة')}</span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
-          <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('study_days_label', 'أيام الحفظ:')}</span>
-          <div class="flex items-center gap-1.5">
-            <input type="number" min="1" max="7" value="${state.studyDays || 7}" onchange="setStudyDays(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-slate-800 dark:text-white">
-            <span class="text-slate-400 text-[11px]">${t('days_unit', 'أيام')}</span>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('designated_review_days', 'أيام المراجعة المخصصة')} (${formatStdNum(chosenReviewDaysCount)})</span>
+              <span class="text-[11px] text-slate-500">${t('today_pages_label', 'اليوم:')} <b class="text-slate-800 dark:text-white">${formatStdNum(today)}</b> ${t('pages_unit', 'صفحة')}</span>
+            </div>
+            <div class="grid grid-cols-7 sm:flex sm:flex-wrap gap-1 sm:gap-1.5">
+              ${dayButtonsHtml}
+            </div>
           </div>
-        </div>
-        <div class="p-2.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 flex items-center justify-between gap-2">
-          <span class="text-emerald-800 dark:text-emerald-300 font-bold">${t('daily_target_label', 'الهدف اليومي:')}</span>
-          <div class="flex items-center gap-1.5">
-            <input type="number" step="any" min="0" max="100" value="${state.goal > 0 ? dailyTarget : ''}" placeholder="0" onchange="setDailyGoal(this.value)" class="w-14 min-h-[38px] px-2 py-1 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-center text-sm font-bold text-emerald-900 dark:text-emerald-200">
-            <span class="text-emerald-700 dark:text-emerald-400 text-[11px]">${t('pages_unit', 'صفحة')}</span>
-          </div>
+
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${goalLine}</p>
         </div>
       </div>
 
-      <div class="space-y-2">
-        <div class="flex items-center justify-between text-xs">
-          <span class="text-slate-600 dark:text-slate-300 font-semibold">${t('designated_review_days', 'أيام المراجعة المخصصة')} (${formatStdNum(chosenReviewDaysCount)})</span>
-          <span class="text-[11px] text-slate-500">${t('today_pages_label', 'اليوم:')} <b class="text-slate-800 dark:text-white">${formatStdNum(today)}</b> ${t('pages_unit', 'صفحة')}</span>
-        </div>
-        <div class="grid grid-cols-7 sm:flex sm:flex-wrap gap-1 sm:gap-1.5">
-          ${dayButtonsHtml}
-        </div>
-      </div>
-
-      ${chartHtml}
-      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${goalLine}</p>
       <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80">
         <div class="flex items-center justify-between gap-2 mb-1">
           <h3 class="text-xs font-bold text-slate-900 dark:text-white">${t('needs_review_title', 'تحتاج مراجعة')} ${due.length ? '(' + formatStdNum(due.length) + ')' : ''}</h3>
-          ${due.length ? `<button onclick="markAllReviewed()" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold active:scale-95">${t('mark_all_reviewed_btn', 'تمت مراجعة الكل')}</button>` : ''}
+          ${due.length ? `<button onclick="markAllReviewed()" class="shrink-0 min-h-[34px] px-3 py-1 rounded-xl bg-emerald-700 text-white text-xs font-bold active:scale-95">${t('mark_all_reviewed_btn', 'تمت مراجعة الكل')}</button>` : ''}
         </div>
         ${rows || `<p class="text-[11px] text-slate-500">${t('no_overdue_surahs', 'لا توجد سور متأخرة المراجعة حالياً.')}</p>`}
         ${due.length > 5 ? `<p class="text-[10px] text-slate-400 pt-1">${t('overdue_surahs_limit_note', 'تظهر أقدم 5 سور، وتظهر البقية بعد مراجعتها.')}</p>` : ''}
@@ -1960,7 +1984,7 @@ function renderDailyWard() {
               <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
                 <div>
                   <span class="font-bold text-slate-800 dark:text-slate-100">${t('surah_prefix', 'سورة ')}${s.name}</span>
-                  <span class="text-[10px] text-slate-400 block">${s.totalVerses} ${t('ayah', 'آية')}</span>
+                  <span class="text-[10px] text-slate-400 block">${formatStdNum(s.ayahs)} ${t('ayah', 'آية')}</span>
                 </div>
                 <span class="text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">${t('daily_ward_done', 'تمت ✓')}</span>
               </div>
@@ -1994,7 +2018,7 @@ function renderDailyWard() {
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">${t('surah_prefix', 'سورة ')}${s.name}</span>
-                <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">(${formatStdNum(s.totalVerses)} ${t('ayah', 'آية')} • ${t('p_short', 'ص')} ${formatStdNum(s.startPage)})</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">(${formatStdNum(s.ayahs)} ${t('ayah', 'آية')} • ${t('p_short', 'ص')} ${formatStdNum(s.startPage)})</span>
                 ${intervalBadge}
               </div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
@@ -2088,10 +2112,10 @@ function renderDailyWard() {
               ${reviewedToday.map(s => `
                 <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
                   <div>
-                    <span class="font-bold text-slate-800 dark:text-slate-100">سورة ${s.name}</span>
-                    <span class="text-[10px] text-slate-400 block">${s.totalVerses} آية</span>
+                    <span class="font-bold text-slate-800 dark:text-slate-100">${t('surah_prefix', 'سورة ')}${s.name}</span>
+                    <span class="text-[10px] text-slate-400 block">${formatStdNum(s.ayahs)} ${t('ayah', 'آية')}</span>
                   </div>
-                  <span class="text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">تمت ✓</span>
+                  <span class="text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">${t('daily_ward_done', 'تمت ✓')}</span>
                 </div>
               `).join('')}
             </div>
@@ -2289,7 +2313,7 @@ function showConfirmModal({ title = 'تأكيد الإجراء', message = '', c
 
 function confirmClearMistakesNotebook() {
   if (!state.mistakesNotebook || state.mistakesNotebook.length === 0) {
-    showToast("دفتر التثبيت فارغ بالفعل");
+    showToast(t('toast_mistakes_already_empty', 'دفتر التثبيت فارغ بالفعل'));
     return;
   }
   showConfirmModal({
@@ -2331,7 +2355,7 @@ function launchMistakeRetest(mistakeId) {
   };
 
   switchMode('tamkeen');
-  showToast(`جاري اختبار تثبيت الآية (${formatStdNum(m.ayahNum)}) من سورة ${m.surahName} 🎯`);
+  showToast(t('toast_retest_ayah', { ayah: formatStdNum(m.ayahNum), name: m.surahName }));
 }
 
 function updateMobileNavBadges() {
@@ -2920,7 +2944,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnInstall) {
     btnInstall.addEventListener('click', () => {
       if (isAppInstalled()) {
-        showToast("التطبيق مثبت بالفعل على جهازك ويعمل دون اتصال!");
+        showToast(t('toast_already_installed', 'التطبيق مثبت بالفعل على جهازك ويعمل دون اتصال!'));
       } else {
         triggerInstallFlow();
       }
@@ -3102,7 +3126,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof checkNewUserTutorial === 'function') checkNewUserTutorial();
 
       resetModal.classList.add('hidden');
-      showToast("تم تصفير جميع البيانات بنجاح والبدء من جديد كأول مرة!");
+      showToast(t('toast_reset_all_done', 'تم تصفير جميع البيانات بنجاح والبدء من جديد كأول مرة!'));
     });
   }
 
@@ -3153,11 +3177,11 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCopyJson.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(jsonTextarea.value);
-        showToast("تم نسخ بيانات النسخة إلى الحافظة!");
+        showToast(t('toast_backup_copied', 'تم نسخ بيانات النسخة إلى الحافظة!'));
       } catch (e) {
         jsonTextarea.select();
         document.execCommand('copy');
-        showToast("تم نسخ البيانات!");
+        showToast(t('toast_backup_copied', 'تم نسخ البيانات!'));
       }
     });
   }
@@ -3193,7 +3217,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast("تم تحميل ملف النسخة الاحتياطية بنجاح!");
+      showToast(t('toast_backup_downloaded', 'تم تحميل ملف النسخة الاحتياطية بنجاح!'));
     });
   }
 
@@ -3230,12 +3254,12 @@ document.addEventListener('DOMContentLoaded', () => {
             saveState();
             renderAll();
             backupModal.classList.add('hidden');
-            showToast("تمت استعادة البيانات بنجاح تام!");
+            showToast(t('toast_backup_restored', 'تمت استعادة البيانات بنجاح تام!'));
           } else {
-            showToast("الملف لا يحتوي على بيانات حفظ صالحة.");
+            showToast(t('toast_backup_invalid_data', 'الملف لا يحتوي على بيانات حفظ صالحة.'));
           }
         } catch (err) {
-          showToast("ملف JSON غير صالح.");
+          showToast(t('toast_backup_invalid_json', 'ملف JSON غير صالح.'));
         }
       };
       reader.readAsText(file);
@@ -3313,7 +3337,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else nextTheme = 'light';
       applyAppTheme(nextTheme);
       const themeNames = { light: 'النهاري الفاتح ☀️', sepia: 'المصحفي الدافئ 📜', dark: 'الليلي الداكن 🌙' };
-      if (typeof showToast === 'function') showToast(`تم التبديل إلى نمط ${themeNames[nextTheme]}`);
+      if (typeof showToast === 'function') showToast(t('toast_theme_switched', { theme: themeNames[nextTheme] }));
     });
   }
 
@@ -3400,7 +3424,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCoachStep();
       } else {
         stopCoachMarksTour(true);
-        showToast("جولة موفقة! نسأل الله لك التوفيق والبركة في حفظ كتابه الكريم ✨");
+        showToast(t('toast_tour_finished', 'جولة موفقة! نسأل الله لك التوفيق والبركة في حفظ كتابه الكريم ✨'));
       }
     });
   }

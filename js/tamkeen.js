@@ -373,7 +373,7 @@ async function generateDynamicTamkeenQuestion(mode, scope) {
     candidateIds = [targetSurahId];
   } else if (scope === 'memorized_pages') {
     if (memPagesList.length === 0) {
-      if (typeof showToast === 'function') showToast("لم تُحدد بعد صفحات محفوظة، تم التوليد من القرآن كاملاً!");
+      if (typeof showToast === 'function') showToast(typeof t === 'function' ? t('toast_no_mem_pages_fallback', 'لم تُحدد بعد صفحات محفوظة، تم التوليد من القرآن كاملاً!') : 'لم تُحدد بعد صفحات محفوظة، تم التوليد من القرآن كاملاً!');
       candidateIds = SURAHS.map(s => s.id);
     } else {
       candidateIds = SURAHS.filter(s => memPagesList.some(p => p >= s.startPage && p <= s.endPage)).map(s => s.id);
@@ -381,7 +381,7 @@ async function generateDynamicTamkeenQuestion(mode, scope) {
   } else if (scope === 'memorized') {
     candidateIds = Object.keys(state.memorizedSurahs || {}).map(Number).filter(id => id >= 1 && id <= 114 && state.memorizedSurahs[id]);
     if (candidateIds.length === 0) {
-      if (typeof showToast === 'function') showToast("لم تُحدد بعد سوراً مكتملة الحفظ، تم التوليد من القرآن كاملاً!");
+      if (typeof showToast === 'function') showToast(typeof t === 'function' ? t('toast_no_mem_surahs_fallback', 'لم تُحدد بعد سوراً مكتملة الحفظ، تم التوليد من القرآن كاملاً!') : 'لم تُحدد بعد سوراً مكتملة الحفظ، تم التوليد من القرآن كاملاً!');
       candidateIds = SURAHS.map(s => s.id);
     }
   } else if (scope === 'surah_range') {
@@ -630,7 +630,7 @@ async function startTamkeenSpecificSurah(surahId) {
   tamkeenState.singleJuzNum = null;
   const targetSurah = SURAHS.find(s => s.id === surahId);
   if (typeof showToast === 'function' && targetSurah) {
-    showToast(`تم بدء اختبار تمكين مخصص لسورة «${targetSurah.name}»`);
+    showToast(typeof t === 'function' ? t('toast_tamkeen_start_surah', { name: targetSurah.name }) : `تم بدء اختبار تمكين مخصص لسورة «${targetSurah.name}»`);
   }
   updateTamkeenScopeInputsVisibility();
   await nextTamkeenQuestion();
@@ -641,7 +641,7 @@ async function startTamkeenSpecificPage(pageNum) {
   tamkeenState.singleSurahId = null;
   tamkeenState.singleJuzNum = null;
   if (typeof showToast === 'function') {
-    showToast(`تم بدء اختبار تمكين مخصص لصفحة «${formatStdNum(tamkeenState.singlePageNum)}»`);
+    showToast(typeof t === 'function' ? t('toast_tamkeen_start_page', { page: formatStdNum(tamkeenState.singlePageNum) }) : `تم بدء اختبار تمكين مخصص لصفحة «${formatStdNum(tamkeenState.singlePageNum)}»`);
   }
   updateTamkeenScopeInputsVisibility();
   await nextTamkeenQuestion();
@@ -652,7 +652,7 @@ async function startTamkeenSpecificJuz(juzNum) {
   tamkeenState.singleSurahId = null;
   tamkeenState.singlePageNum = null;
   if (typeof showToast === 'function') {
-    showToast(`تم بدء اختبار تمكين مخصص للجزء «${formatStdNum(tamkeenState.singleJuzNum)}»`);
+    showToast(typeof t === 'function' ? t('toast_tamkeen_start_juz', { juz: formatStdNum(tamkeenState.singleJuzNum) }) : `تم بدء اختبار تمكين مخصص للجزء «${formatStdNum(tamkeenState.singleJuzNum)}»`);
   }
   updateTamkeenScopeInputsVisibility();
   await nextTamkeenQuestion();
@@ -693,7 +693,7 @@ function toggleTamkeenAyahAudio(globalAyahNum) {
   tamkeenAyahAudio.onended = () => stopTamkeenAyahAudio();
   tamkeenAyahAudio.onerror = () => {
     stopTamkeenAyahAudio();
-    if (typeof showToast === 'function') showToast('تعذر تشغيل الصوت، تأكد من الاتصال بالإنترنت.');
+    if (typeof showToast === 'function') showToast(typeof t === 'function' ? t('toast_audio_error', 'تعذر تشغيل الصوت، تأكد من الاتصال بالإنترنت.') : 'تعذر تشغيل الصوت، تأكد من الاتصال بالإنترنت.');
   };
   tamkeenAyahAudio.play().then(() => {
     isTamkeenAudioPlaying = true;

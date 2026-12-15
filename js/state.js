@@ -234,13 +234,19 @@ function addMistakeToNotebook(q, chosenText) {
   if (typeof updateMistakesBadge === 'function') updateMistakesBadge();
 }
 
+function tr(key, arg) {
+  if (typeof window !== 'undefined' && typeof window.t === 'function') return window.t(key, arg);
+  if (typeof t === 'function') return t(key, arg);
+  return typeof arg === 'string' ? arg : key;
+}
+
 function removeMistakeFromNotebook(id) {
   if (!state.mistakesNotebook) return;
   state.mistakesNotebook = state.mistakesNotebook.filter(m => m.id !== id);
   saveState();
   if (typeof updateMistakesBadge === 'function') updateMistakesBadge();
   if (typeof renderMistakesNotebook === 'function') renderMistakesNotebook();
-  showToast("تم تثبيت وإتقان الآية وحذفها من سجل الأخطاء بنجاح ✨");
+  showToast(tr('toast_mistake_mastered', 'تم تثبيت وإتقان الآية وحذفها من سجل الأخطاء بنجاح ✨'));
 }
 
 function clearMistakesNotebook() {
@@ -248,7 +254,7 @@ function clearMistakesNotebook() {
   saveState();
   if (typeof updateMistakesBadge === 'function') updateMistakesBadge();
   if (typeof renderMistakesNotebook === 'function') renderMistakesNotebook();
-  showToast("تم تفريغ دفتر التثبيت والأخطاء");
+  showToast(tr('toast_mistakes_cleared', 'تم تفريغ دفتر التثبيت والأخطاء'));
 }
 
 let toastTimer = null;
@@ -412,8 +418,8 @@ function toggleSurah(surahId, options = {}) {
       }
     }
 
-    showToast(`ما شاء الله! مبارك إتمام سورة ${s.name} 🎉`, {
-      actionText: 'تراجع ↩️',
+    showToast(tr('toast_surah_completed', { name: s.name }), {
+      actionText: tr('toast_undo', 'تراجع ↩️'),
       onAction: () => toggleSurah(surahId, { isUndo: true }),
       duration: 5000
     });
@@ -447,8 +453,8 @@ function toggleSurah(surahId, options = {}) {
 
         showToast(
           restoredCount > 0
-            ? `تم إلغاء إتمام سورة ${s.name} واستعادة صفحاتك المحفوظة (${formatStdNum(restoredCount)} صفحة) بنجاح ✨`
-            : `تم إلغاء إتمام سورة ${s.name}`
+            ? tr('toast_surah_unmarked_restored', { name: s.name, count: formatStdNum(restoredCount) })
+            : tr('toast_surah_unmarked', { name: s.name })
         );
       } else {
         // No snapshot recorded (e.g. legacy completion):
@@ -465,7 +471,7 @@ function toggleSurah(surahId, options = {}) {
           }
           saveState();
           if (typeof renderAll === 'function') renderAll();
-          showToast(`تم إلغاء إتمام سورة ${s.name}`);
+          showToast(tr('toast_surah_unmarked', { name: s.name }));
         };
 
         if (totalPages > 1 && !options.silent && !options.isUndo && typeof showConfirmModal === 'function') {
@@ -483,7 +489,7 @@ function toggleSurah(surahId, options = {}) {
         return;
       }
     } else {
-      showToast(`تم إلغاء إتمام سورة ${s.name}`);
+      showToast(tr('toast_surah_unmarked', { name: s.name }));
     }
   }
 
@@ -715,8 +721,8 @@ function setRecoveryMode(mode) {
   if (typeof renderAll === 'function') renderAll();
   else if (typeof renderPlanner === 'function') renderPlanner();
   showToast(state.recoveryMode === 'auto'
-    ? "تم تفعيل الاستدراك التلقائي ⚡ (يُستهلك الرصيد آلياً لإنقاذ السلسلة عند فوات يوم)"
-    : "تم تفعيل الاستدراك اليدوي 🖐️ (أنت من يقرر متى يستخدم رصيد الاستدراك لحماية الأيام المفوتة)");
+    ? tr('toast_recovery_auto_on', 'تم تفعيل الاستدراك التلقائي ⚡')
+    : tr('toast_recovery_manual_on', 'تم تفعيل الاستدراك اليدوي 🖐️'));
 }
 
 function applyManualRecovery(dateKey) {
@@ -724,19 +730,19 @@ function applyManualRecovery(dateKey) {
   const firstActive = getFirstActiveDate();
 
   if (!firstActive || dateKey < firstActive) {
-    showToast("هذا اليوم يسبق تاريخ انطلاقتك في الحفظ؛ لا يتطلب استدراكاً ✨");
+    showToast(tr('toast_recovery_before_start', 'هذا اليوم يسبق تاريخ انطلاقتك في الحفظ؛ لا يتطلب استدراكاً ✨'));
     return;
   }
   if (dateKey >= t) {
-    showToast("الاستدراك مخصص للأيام السابقة فقط؛ سجّل ورد اليوم مباشرة");
+    showToast(tr('toast_recovery_past_only', 'الاستدراك مخصص للأيام السابقة فقط؛ سجّل ورد اليوم مباشرة'));
     return;
   }
   if (state.recoveredDates && state.recoveredDates[dateKey]) {
-    showToast("هذا اليوم مستدرك ومحمي بالفعل 🛡️");
+    showToast(tr('toast_recovery_already_done', 'هذا اليوم مستدرك ومحمي بالفعل 🛡️'));
     return;
   }
   if ((state.recoveryDays || 0) <= 0) {
-    showToast("رصيدك من أيام الاستدراك 0 يوم. التزم أسبوعاً لكسب يوم تعويض جديد 🛡️");
+    showToast(tr('toast_recovery_zero_credit', 'رصيدك من أيام الاستدراك 0 يوم. التزم أسبوعاً لكسب يوم تعويض جديد 🛡️'));
     return;
   }
 
@@ -746,7 +752,7 @@ function applyManualRecovery(dateKey) {
   saveState();
   if (typeof renderAll === 'function') renderAll();
   else if (typeof renderPlanner === 'function') renderPlanner();
-  showToast(`تم استدراك يوم ${dateKey} وحماية السلسلة بنجاح 🛡️ (الرصيد المتبقي: ${state.recoveryDays})`);
+  showToast(tr('toast_recovery_applied', { date: dateKey, left: state.recoveryDays }));
 }
 
 function cancelManualRecovery(dateKey) {
@@ -756,19 +762,19 @@ function cancelManualRecovery(dateKey) {
   saveState();
   if (typeof renderAll === 'function') renderAll();
   else if (typeof renderPlanner === 'function') renderPlanner();
-  showToast(`تم إلغاء استدراك يوم ${dateKey} واستعادة 1 يوم إلى رصيدك ↩️`);
+  showToast(tr('toast_recovery_cancelled', { date: dateKey }));
 }
 
 function toggleReviewDay(key) {
   const t = todayStr();
   if (key > t) {
-    showToast("لا يمكن تسجيل مراجعة لأيام قادمة");
+    showToast(tr('toast_review_future_blocked', 'لا يمكن تسجيل مراجعة لأيام قادمة'));
     return;
   }
   if (key < t) {
     const firstActive = getFirstActiveDate();
     if (!firstActive || key < firstActive) {
-      showToast("هذا اليوم يسبق تاريخ انطلاقتك في الحفظ؛ لا يؤثر على سلسلتك ✨");
+      showToast(tr('toast_recovery_before_start', 'هذا اليوم يسبق تاريخ انطلاقتك في الحفظ؛ لا يؤثر على سلسلتك ✨'));
       return;
     }
     if (state.recoveredDates && state.recoveredDates[key]) {
@@ -776,7 +782,7 @@ function toggleReviewDay(key) {
       return;
     }
     if ((state.log[key] || 0) > 0 || !!state.reviewLog[key]) {
-      showToast("هذا اليوم منجز بالفعل ومسجل في سجلك ✓");
+      showToast(tr('toast_day_already_done', 'هذا اليوم منجز بالفعل ومسجل في سجلك ✓'));
       return;
     }
     applyManualRecovery(key);
@@ -784,10 +790,10 @@ function toggleReviewDay(key) {
   }
   if (state.reviewLog[key]) {
     delete state.reviewLog[key];
-    showToast("تم إلغاء المراجعة لهذا اليوم");
+    showToast(tr('toast_review_cancelled_today', 'تم إلغاء المراجعة لهذا اليوم'));
   } else {
     state.reviewLog[key] = 1;
-    showToast("تم تسجيل المراجعة لهذا اليوم");
+    showToast(tr('toast_review_logged_today', 'تم تسجيل المراجعة لهذا اليوم'));
   }
   saveState();
   if (typeof renderPlanner === 'function') renderPlanner();
@@ -815,14 +821,14 @@ function markAllReviewed() {
   saveState();
   if (typeof renderPlanner === 'function') renderPlanner();
   if (typeof renderDailyWard === 'function') renderDailyWard();
-  showToast("تم تسجيل مراجعة جميع السور المتأخرة");
+  showToast(tr('toast_all_overdue_reviewed', 'تم تسجيل مراجعة جميع السور المتأخرة'));
 }
 
 function bulkMarkAllDueReviewed() {
   const t = todayStr();
   const { due } = getDueReviewSurahs();
   if (!due || due.length === 0) {
-    showToast("لا توجد سور مستحقة للمراجعة حالياً");
+    showToast(tr('toast_no_due_surahs', 'لا توجد سور مستحقة للمراجعة حالياً'));
     return;
   }
   due.forEach(s => {
@@ -836,7 +842,7 @@ function bulkMarkAllDueReviewed() {
     if (typeof renderDailyWard === 'function') renderDailyWard();
   }
   if (typeof launchConfetti === 'function') launchConfetti();
-  showToast(`هنيئاً لك! تمت مراجعة جميع سور الورد اليومي (${due.length} سورة) بنجاح ✨`);
+  showToast(tr('toast_bulk_due_reviewed', { count: due.length }));
 }
 
 function markReviewed(id) {
@@ -852,7 +858,7 @@ function rateSurahReview(id, intervalDays, ratingLabel) {
   if (typeof renderPlanner === 'function') renderPlanner();
   if (typeof renderDailyWard === 'function') renderDailyWard();
   const s = SURAHS.find(x => x.id === id);
-  showToast(`تم تسجيل مراجعة ${s ? 'سورة ' + s.name : ''} (${ratingLabel}) - المراجعة القادمة بعد ${intervalDays} يوماً`);
+  showToast(tr('toast_surah_reviewed_next', { name: s ? s.name : '', days: intervalDays }));
 }
 
 function getStreak() {
