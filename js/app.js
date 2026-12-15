@@ -2608,11 +2608,11 @@ function renderTodayHifzPlan() {
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
             <span>${t('plan_review_done_msg', 'ما شاء الله! أتممت مراجعة اليوم')}</span>
           </div>
-        ` : (assignment.reviewPages.length > 0 ? `
+        ` : `
           <button type="button" onclick="completeTodayPlanReview()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm transition active:scale-95">
             ${t('plan_mark_review_done_btn', 'تمت مراجعة اليوم ✓')}
           </button>
-        ` : '')}
+        `}
       </div>
     `;
     lucide.createIcons();
@@ -2730,7 +2730,9 @@ function renderTodaySummary() {
   let planLine = `🔥 ${formatStdNum(streak)} ${t('days_streak', 'يوم')} • ${formatStdNum(todayPages)} ${t('pages_unit', 'صفحة')}`;
   if (assignment.enabled) {
     if (assignment.isReviewDay) {
-      planLine = `${t('plan_review_day_badge', 'يوم المراجعة')} (${formatStdNum(assignment.reviewPages.length)} ${t('pages_unit', 'صفحة')})`;
+      planLine = assignment.isReviewDoneToday
+        ? `${t('plan_review_done_msg', 'ما شاء الله! أتممت مراجعة اليوم')}`
+        : `${t('plan_review_day_badge', 'يوم المراجعة')} (${formatStdNum(assignment.reviewPages.length)} ${t('pages_unit', 'صفحة')})`;
     } else if (assignment.isDoneToday) {
       planLine = `${t('plan_done_today_msg', 'أتممت ورد اليوم ✓')}`;
     } else if (assignment.pages && assignment.pages.length > 0) {

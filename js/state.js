@@ -790,6 +790,9 @@ function toggleReviewDay(key) {
   }
   if (state.reviewLog[key]) {
     delete state.reviewLog[key];
+    if (state.hifzPlan && state.hifzPlan.reviewCheckpoints && state.hifzPlan.reviewCheckpoints[key]) {
+      delete state.hifzPlan.reviewCheckpoints[key];
+    }
     showToast(tr('toast_review_cancelled_today', 'تم إلغاء المراجعة لهذا اليوم'));
   } else {
     state.reviewLog[key] = 1;
@@ -797,6 +800,8 @@ function toggleReviewDay(key) {
   }
   saveState();
   if (typeof renderPlanner === 'function') renderPlanner();
+  if (typeof renderTodayHifzPlan === 'function') renderTodayHifzPlan();
+  if (typeof renderTodaySummary === 'function') renderTodaySummary();
 }
 
 function toggleReviewDayOption(n) {
@@ -1038,7 +1043,7 @@ function getTodayHifzAssignment() {
     }
 
     const reviewPages = Array.from(reviewSet).sort((a, b) => a - b);
-    const isReviewDoneToday = Boolean(checkpoints[t]);
+    const isReviewDoneToday = Boolean(checkpoints[t]) || Boolean((state.reviewLog || {})[t] > 0);
 
     return {
       enabled: true,
