@@ -2740,23 +2740,26 @@ function renderTodaySummary() {
   }
 
   el.innerHTML = `
-    <div class="space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+    <div class="flex lg:flex-col items-center lg:items-stretch justify-between gap-2.5 lg:space-y-3">
+      <div class="flex items-center justify-between gap-2 min-w-0 flex-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
             <i data-lucide="calendar-check" class="w-4 h-4"></i>
           </span>
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">${t('today_summary_title', 'وردك وخطة اليوم')}</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">${planLine}</p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${t('today_summary_title', 'وردك وخطة اليوم')}</h3>
+              ${totalDueCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-bold leading-none shrink-0">${formatStdNum(totalDueCount)}</span>` : ''}
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">${planLine}</p>
           </div>
         </div>
-        ${totalDueCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-xs font-bold">${formatStdNum(totalDueCount)}</span>` : ''}
       </div>
       <button type="button" onclick="switchMode('today', true)"
-        class="w-full min-h-[42px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold transition active:scale-95 flex items-center justify-center gap-2 shadow-sm">
-        <i data-lucide="flame" class="w-4 h-4 text-gold-300"></i>
-        <span>${t('open_today_plan', 'فتح خطة اليوم والورد')}</span>
+        class="shrink-0 lg:w-full min-h-[38px] lg:min-h-[42px] py-1.5 lg:py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold transition active:scale-95 flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
+        <i data-lucide="flame" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-300 shrink-0"></i>
+        <span class="hidden lg:inline">${t('open_today_plan', 'فتح خطة اليوم والورد')}</span>
+        <span class="lg:hidden">${t('tab_today', 'اليوم')}</span>
       </button>
     </div>
   `;
