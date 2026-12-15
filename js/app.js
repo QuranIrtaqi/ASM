@@ -1536,6 +1536,15 @@ function attachPreviewSwipe() {
 // ==========================================
 // SMART PLANNER & SPACED REPETITION (SRS)
 // ==========================================
+let isPlannerConfigExpanded = null;
+function togglePlannerConfig() {
+  const hasConfig = (state.goal > 0) || (state.reviewDays && state.reviewDays.length > 0);
+  const current = (isPlannerConfigExpanded === null) ? !hasConfig : isPlannerConfigExpanded;
+  isPlannerConfigExpanded = !current;
+  renderPlanner();
+}
+window.togglePlannerConfig = togglePlannerConfig;
+
 function renderPlanner() {
   const el = document.getElementById('plannerCard');
   if (!el) return;

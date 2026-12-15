@@ -1,4 +1,4 @@
-const CACHE_NAME = 'irtaqi-cache-v51';
+const CACHE_NAME = 'irtaqi-cache-v52';
 const MUSHAF_CACHE_NAME = 'irtaqi-mushaf-pages-v1';
 const ASSETS_TO_CACHE = [
   './',

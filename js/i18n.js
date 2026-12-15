@@ -1712,11 +1712,16 @@ function applyLanguageToUI() {
   const langBtns = document.querySelectorAll('[data-lang-btn]');
   langBtns.forEach(btn => {
     const btnLang = btn.getAttribute('data-lang-btn');
+    const isMobileMenu = Boolean(btn.closest && btn.closest('#mobileMenuModal'));
     if (btnLang === lang) {
-      btn.className = "lang-btn px-2 sm:px-2.5 py-1 rounded-lg transition-all text-[11px] leading-tight font-bold bg-emerald-700 text-white shadow-xs";
+      btn.className = isMobileMenu
+        ? "lang-btn min-h-[42px] rounded-xl text-xs font-bold transition-all bg-emerald-700 text-white shadow-xs"
+        : "lang-btn px-2 sm:px-2.5 py-1 rounded-lg transition-all text-[11px] leading-tight font-bold bg-emerald-700 text-white shadow-xs";
       btn.setAttribute('aria-pressed', 'true');
     } else {
-      btn.className = "lang-btn px-2 sm:px-2.5 py-1 rounded-lg transition-all text-[11px] leading-tight font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60";
+      btn.className = isMobileMenu
+        ? "lang-btn min-h-[42px] rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 transition-all"
+        : "lang-btn px-2 sm:px-2.5 py-1 rounded-lg transition-all text-[11px] leading-tight font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60";
       btn.setAttribute('aria-pressed', 'false');
     }
   });
@@ -1772,7 +1777,7 @@ function applyLanguageToUI() {
     if (typeof updateCardDate === 'function') updateCardDate();
     if (typeof renderAll === 'function') renderAll();
     if (typeof updatePagesFilterUI === 'function') updatePagesFilterUI();
-    if (typeof renderTamkeenQuiz === 'function') renderTamkeenQuiz();
+    if (typeof state !== 'undefined' && state.activeView === 'tamkeen' && typeof renderTamkeenQuiz === 'function') renderTamkeenQuiz();
     if (typeof renderMistakesNotebook === 'function') renderMistakesNotebook();
     if (typeof coachMarksActive !== 'undefined' && coachMarksActive && typeof renderCoachStep === 'function') {
       renderCoachStep();
