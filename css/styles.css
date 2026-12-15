@@ -15,6 +15,12 @@ header.sticky {
   touch-action: manipulation;
 }
 
+#previewScrollContainer,
+#previewScrollContainer * {
+  touch-action: pan-y !important;
+  -webkit-user-drag: none;
+}
+
 #printAchievementCard,
 #printAchievementCard * {
   letter-spacing: 0 !important;

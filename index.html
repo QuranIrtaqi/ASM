@@ -1780,7 +1780,7 @@
         <!-- Authentic Mushaf Paper Wrapper (White background ensures black Arabic font is always crisp and visible in both light & dark modes) -->
         <div
           class="h-full max-h-full bg-white p-0.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center max-w-full">
-          <img id="previewPageImage" src="" alt="صفحة المصحف" onclick="togglePreviewDistractionFree()"
+          <img id="previewPageImage" src="" alt="صفحة المصحف" draggable="false" onclick="onPreviewImageTap(event)"
             class="max-w-full max-h-full h-full w-auto object-contain rounded-lg bg-white block cursor-pointer select-none transition-all duration-200"
             onload="document.getElementById('previewLoadingSpinner').classList.add('hidden'); const sc = document.getElementById('previewScrollContainer'); if (sc) sc.scrollTop = 0;"
             onerror="handlePreviewImageError(this)">

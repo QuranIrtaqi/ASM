@@ -1460,20 +1460,39 @@ function changePlannerWeek(dir) {
   renderPlanner();
 }
 
+let lastPreviewSwipeAt = 0;
+
+function onPreviewImageTap(e) {
+  if (Date.now() - lastPreviewSwipeAt < 350) {
+    if (e) e.preventDefault();
+    return;
+  }
+  togglePreviewDistractionFree();
+}
+window.onPreviewImageTap = onPreviewImageTap;
+
 function attachPreviewSwipe() {
   const modal = document.getElementById('pagePreviewModal');
   if (!modal) return;
 
   let startX = 0;
   let startY = 0;
+  let lastX = 0;
+  let lastY = 0;
   let tracking = false;
 
-  const handleSwipeEnd = (endX, endY) => {
+  const isInteractiveControl = (el) => {
+    if (!el || !el.closest) return false;
+    return Boolean(el.closest('button, select, input, a'));
+  };
+
+  const finishSwipe = (endX, endY) => {
     if (!tracking) return;
     tracking = false;
     const diffX = endX - startX;
     const diffY = endY - startY;
-    if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.2) {
+    if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY) * 1.15) {
+      lastPreviewSwipeAt = Date.now();
       // RTL Quran: swipe right (diffX > 0) -> next page (1), swipe left -> previous page (-1)
       if (diffX > 0) {
         navigatePreviewPage(1);
@@ -1484,37 +1503,56 @@ function attachPreviewSwipe() {
   };
 
   modal.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
+    if (e.touches.length === 1 && !isInteractiveControl(e.target)) {
+      startX = lastX = e.touches[0].clientX;
+      startY = lastY = e.touches[0].clientY;
       tracking = true;
     }
+  }, { passive: true });
+
+  modal.addEventListener('touchmove', (e) => {
+    if (!tracking || e.touches.length !== 1) return;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+    const dx = Math.abs(lastX - startX);
+    const dy = Math.abs(lastY - startY);
+    if (dx > 12 && dx > dy * 1.15 && e.cancelable) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  modal.addEventListener('touchend', (e) => {
+    if (!tracking) return;
+    const touch = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : { clientX: lastX, clientY: lastY };
+    finishSwipe(touch.clientX, touch.clientY);
   }, { passive: true });
 
   modal.addEventListener('touchcancel', () => {
-    tracking = false;
-  }, { passive: true });
-
-  modal.addEventListener('touchend', (e) => {
-    if (e.changedTouches.length === 1) {
-      handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    if (tracking && Math.abs(lastX - startX) > 45) {
+      finishSwipe(lastX, lastY);
+    } else {
+      tracking = false;
     }
   }, { passive: true });
 
-  // Also support mouse/pointer drag when testing on desktop or trackpad
+  // Also support mouse/pointer drag on desktop, trackpad, and DevTools device emulator
   modal.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button === 0) {
-      if (e.target && ['BUTTON', 'SELECT', 'INPUT', 'A'].includes(e.target.tagName)) return;
-      startX = e.clientX;
-      startY = e.clientY;
-      tracking = true;
-    }
+    if (e.pointerType === 'touch') return; // handled by touch events above
+    if (e.button !== 0 || isInteractiveControl(e.target)) return;
+    startX = lastX = e.clientX;
+    startY = lastY = e.clientY;
+    tracking = true;
   });
 
-  modal.addEventListener('pointerup', (e) => {
-    if (e.pointerType === 'mouse') {
-      handleSwipeEnd(e.clientX, e.clientY);
-    }
+  modal.addEventListener('pointermove', (e) => {
+    if (!tracking || e.pointerType === 'touch') return;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (!tracking || e.pointerType === 'touch') return;
+    finishSwipe(e.clientX, e.clientY);
   });
 
   window.addEventListener('keydown', (e) => {
@@ -1627,38 +1665,44 @@ function renderPlanner() {
   weekStart.setDate(now.getDate() - dayOfWeek + (offset * 7));
 
   const weekDays = [];
-  const dayNamesAr = ['سبت', 'أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع'];
+  const dayNamesAr = ['سبت', 'أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];
   const dayNamesEn = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   const dayNamesIt = ['Sab', 'Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven'];
   const dayNames = (currentLang === 'en') ? dayNamesEn : (currentLang === 'it' ? dayNamesIt : dayNamesAr);
   let weekMemorizedTotal = 0;
   let weekReviewedTotal = 0;
+  let weekActiveDaysCount = 0;
 
   for (let i = 0; i < 7; i++) {
     const dayDate = new Date(weekStart);
     dayDate.setDate(weekStart.getDate() + i);
     const key = dayKey(dayDate);
     const isToday = (key === curDate);
+    const isFuture = (key > curDate);
     const dayOfWeekIdx = dayDate.getDay();
     const isDesignatedReviewDay = (state.reviewDays || []).includes(dayOfWeekIdx);
     const pagesLogged = state.log[key] || 0;
     const isReviewDone = !!state.reviewLog[key];
     const isRecovered = !!(state.recoveredDates && state.recoveredDates[key]);
     const isMemorizedGoalMet = (state.goal > 0) ? (pagesLogged >= dailyTarget) : (pagesLogged > 0);
+    const isAnyActive = pagesLogged > 0 || isReviewDone || isRecovered;
 
     weekMemorizedTotal += pagesLogged;
     if (isReviewDone || isRecovered) weekReviewedTotal++;
+    if (isAnyActive) weekActiveDaysCount++;
 
     weekDays.push({
       key,
       name: dayNames[i],
       dateNum: dayDate.getDate(),
       isToday,
+      isFuture,
       isDesignatedReviewDay,
       pagesLogged,
       isReviewDone,
       isMemorizedGoalMet,
-      isRecovered
+      isRecovered,
+      isAnyActive
     });
   }
 
@@ -1668,76 +1712,120 @@ function renderPlanner() {
     ? `${monthName} ${formatStdNum(weekDays[0].dateNum)} - ${formatStdNum(weekDays[6].dateNum)}`
     : (currentLang === 'it'
       ? `${formatStdNum(weekDays[0].dateNum)} - ${formatStdNum(weekDays[6].dateNum)} ${monthName}`
-      : `من ${formatStdNum(weekDays[0].dateNum)} إلى ${formatStdNum(weekDays[6].dateNum)} ${monthName}`);
+      : `${formatStdNum(weekDays[0].dateNum)} - ${formatStdNum(weekDays[6].dateNum)} ${monthName}`);
+
+  const weekGoalPct = state.goal > 0 ? Math.min(100, Math.round((weekMemorizedTotal / state.goal) * 100)) : Math.round((weekActiveDaysCount / 7) * 100);
 
   const chartHtml = `
-    <div id="weeklyProgressCard" class="bg-slate-50 dark:bg-slate-800/50 p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3">
-      <div class="flex items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">${t('weekly_progress_title', 'سجل إنجاز الأسبوع')}</span>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400">(${weekRangeLabel})</span>
+    <div id="weeklyProgressCard" class="relative overflow-hidden bg-gradient-to-br from-white via-emerald-50/25 to-slate-50 dark:from-slate-900 dark:via-emerald-950/20 dark:to-slate-900/90 p-4 sm:p-5 rounded-3xl border border-emerald-200/70 dark:border-emerald-800/50 shadow-sm space-y-4">
+      <!-- Top Header & Week Switcher -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-900/20 shrink-0">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-black text-slate-900 dark:text-white text-sm sm:text-base leading-tight truncate">${t('weekly_progress_title', 'سجل إنجاز الأسبوع')}</h3>
+            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mt-0.5">${weekRangeLabel}</span>
+          </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" onclick="changePlannerWeek(-1)" title="${t('prev_week_title', 'الأسبوع السابق')}" class="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
+
+        <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shrink-0">
+          <button type="button" onclick="changePlannerWeek(-1)" title="${t('prev_week_title', 'الأسبوع السابق')}" class="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
             <i data-lucide="${currentLang === 'ar' ? 'chevron-right' : 'chevron-left'}" class="w-4 h-4"></i>
           </button>
-          <button type="button" onclick="changePlannerWeek(0)" title="${t('current_week_title', 'الأسبوع الحالي')}" class="min-h-[36px] px-2.5 rounded-xl text-xs font-bold ${isCurrentWeek ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'} transition active:scale-95">
+          <button type="button" onclick="changePlannerWeek(0)" title="${t('current_week_title', 'الأسبوع الحالي')}" class="min-h-[34px] px-2.5 rounded-lg text-xs font-bold ${isCurrentWeek ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700'} transition active:scale-95">
             ${t('current_week_badge', 'الحالي')}
           </button>
-          <button type="button" onclick="changePlannerWeek(1)" ${isCurrentWeek ? 'disabled' : ''} title="${t('next_week_title', 'الأسبوع التالي')}" class="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95 ${isCurrentWeek ? 'opacity-30 cursor-not-allowed' : ''}">
+          <button type="button" onclick="changePlannerWeek(1)" ${isCurrentWeek ? 'disabled' : ''} title="${t('next_week_title', 'الأسبوع التالي')}" class="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95 ${isCurrentWeek ? 'opacity-30 cursor-not-allowed' : ''}">
             <i data-lucide="${currentLang === 'ar' ? 'chevron-left' : 'chevron-right'}" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs">
+      <!-- Summary Chips + Weekly Goal Bar -->
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="px-3 py-2 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400 font-semibold text-[11px]">${t('weekly_memorized_total', 'حفظ الأسبوع')}</span>
+            <span class="font-black text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm">${formatStdNum(weekMemorizedTotal)}${state.goal > 0 ? `<span class="text-[11px] font-semibold text-slate-400">/${formatStdNum(state.goal)}</span>` : ''} <span class="text-[10px] font-semibold">${t('p_short', 'ص')}</span></span>
+          </div>
+          <div class="px-3 py-2 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400 font-semibold text-[11px]">${t('completed_review_days', 'المراجعة')}</span>
+            <span class="font-black text-amber-600 dark:text-gold-400 text-xs sm:text-sm">${formatStdNum(weekReviewedTotal)}<span class="text-[11px] font-semibold text-slate-400">/${formatStdNum(chosenReviewDaysCount)}</span></span>
+          </div>
+        </div>
+
+        ${state.goal > 0 ? `
+          <div class="space-y-1">
+            <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-l from-emerald-500 via-teal-500 to-gold-400 rounded-full transition-all duration-500" style="width: ${weekGoalPct}%"></div>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- 7-Day Interactive Strip -->
+      <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs">
         ${weekDays.map(d => {
     const tooltip = d.isRecovered
       ? t('recovered_tooltip', 'يوم مستدرك تم إنقاذ سلسلته بواسطة رصيد الاستدراك 🛡️')
       : (d.isMemorizedGoalMet
         ? `${t('goal_met_tooltip_prefix', 'تم إنجاز هدف الحفظ')} (${formatStdNum(d.pagesLogged)} ${t('out_of', 'من')} ${formatStdNum(dailyTarget)} ${t('pages_unit', 'صفحة')})`
         : (d.isReviewDone ? t('review_done_today_tooltip', 'تمت المراجعة لهذا اليوم') : (d.isToday ? t('click_to_log_review', 'انقر لتسجيل مراجعة هذا اليوم') : t('reading_only_log', 'سجل قراءة فقط'))));
-    const badgeCls = d.isRecovered
-      ? 'bg-teal-600 text-white shadow-xs'
-      : (d.isMemorizedGoalMet
-        ? 'bg-emerald-600 text-white shadow-xs'
-        : (d.isReviewDone
-          ? 'bg-gold-500 text-white shadow-xs'
-          : (d.isDesignatedReviewDay
-            ? 'border-2 border-dashed border-gold-400 text-gold-500 dark:text-gold-400'
-            : 'text-slate-300 dark:text-slate-600 border border-slate-200 dark:border-slate-700')));
+
+    let tileSurface = 'bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700';
+    if (d.isToday) {
+      tileSurface = 'bg-gradient-to-b from-emerald-50 to-white dark:from-emerald-950/80 dark:to-slate-900 border-emerald-500 dark:border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm';
+    } else if (d.isMemorizedGoalMet || d.pagesLogged > 0) {
+      tileSurface = 'bg-emerald-50/60 dark:bg-emerald-950/35 border-emerald-300/70 dark:border-emerald-800/70';
+    } else if (d.isReviewDone) {
+      tileSurface = 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-300/70 dark:border-amber-800/70';
+    } else if (d.isRecovered) {
+      tileSurface = 'bg-teal-50/70 dark:bg-teal-950/35 border-teal-300/70 dark:border-teal-800/70';
+    } else if (d.isFuture) {
+      tileSurface = 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800/60 opacity-75';
+    }
+
+    let statusIndicatorHtml = '';
+    if (d.isRecovered) {
+      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-xs"><i data-lucide="shield-check" class="w-3.5 h-3.5 stroke-[2.5]"></i></span>`;
+    } else if (d.isMemorizedGoalMet || d.pagesLogged > 0) {
+      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.8]"></i></span>`;
+    } else if (d.isReviewDone) {
+      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full bg-gold-500 text-white flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.8]"></i></span>`;
+    } else if (d.isDesignatedReviewDay) {
+      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full border-2 border-dashed border-gold-400 dark:border-gold-500/70 text-gold-600 dark:text-gold-400 flex items-center justify-center"><i data-lucide="rotate-ccw" class="w-3 h-3"></i></span>`;
+    } else {
+      statusIndicatorHtml = `<span class="w-7 h-7 rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full ${d.isToday ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300 dark:bg-slate-600'}"></span></span>`;
+    }
+
     return `
           <button type="button" onclick="toggleReviewDay('${d.key}')" title="${tooltip}"
-            class="cursor-pointer py-2 px-0.5 sm:px-1.5 rounded-2xl border flex flex-col items-center justify-between gap-1.5 transition active:scale-95 ${d.isToday
-        ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 dark:border-emerald-600 shadow-xs ring-1 ring-emerald-500/20'
-        : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700'
-      }">
-            <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-semibold block leading-none">${d.name}</span>
-            <span class="text-xs sm:text-sm font-bold ${d.isToday ? 'text-emerald-700 dark:text-emerald-300 font-black' : 'text-slate-700 dark:text-slate-200'} leading-none">${formatStdNum(d.dateNum)}</span>
+            class="cursor-pointer py-2.5 px-1 rounded-2xl border flex flex-col items-center justify-between gap-1.5 transition-all active:scale-95 relative ${tileSurface}">
+            ${d.isToday ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute top-1.5 end-1.5"></span>` : ''}
+            <span class="text-[10px] sm:text-[11px] ${d.isToday ? 'text-emerald-700 dark:text-emerald-300 font-extrabold' : 'text-slate-500 dark:text-slate-400 font-semibold'} block leading-none truncate max-w-full">${d.name}</span>
+            <span class="text-xs sm:text-sm ${d.isToday ? 'text-emerald-800 dark:text-emerald-200 font-black' : 'text-slate-800 dark:text-slate-200 font-bold'} leading-none">${formatStdNum(d.dateNum)}</span>
             <span class="min-h-[16px] flex items-center justify-center">
               ${d.pagesLogged > 0
-        ? `<span class="inline-block px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold leading-none shadow-xs">+${formatStdNum(d.pagesLogged)}</span>`
-        : (d.isRecovered ? `<span class="text-[10px] text-teal-600 dark:text-teal-400 font-bold leading-none">🛡️</span>` : `<span class="text-[11px] text-slate-300 dark:text-slate-600 leading-none">-</span>`)
+        ? `<span class="inline-block px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-bold leading-none shadow-xs">+${formatStdNum(d.pagesLogged)}</span>`
+        : (d.isRecovered ? `<span class="text-[10px] leading-none">🛡️</span>` : `<span class="text-[10px] text-slate-300 dark:text-slate-700 leading-none">·</span>`)
       }
             </span>
-            <span class="w-7 h-7 rounded-xl flex items-center justify-center transition ${badgeCls}">
-              <i data-lucide="${d.isRecovered ? 'shield-check' : 'check'}" class="w-3.5 h-3.5 stroke-[2.5]"></i>
-            </span>
+            ${statusIndicatorHtml}
           </button>
         `;
   }).join('')}
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+      <!-- Bottom Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 pt-2.5 border-t border-slate-200/60 dark:border-slate-800">
         <div class="flex items-center gap-3">
-          <span>${t('weekly_memorized_total', 'إجمالي حفظ الأسبوع:')} <b class="text-emerald-700 dark:text-emerald-400 font-bold">${formatStdNum(weekMemorizedTotal)}</b> ${t('pages_unit', 'صفحة')}</span>
-          <span>${t('completed_review_days', 'مراجعة:')} <b class="text-gold-600 dark:text-gold-400 font-bold">${formatStdNum(weekReviewedTotal)}</b>/${formatStdNum(chosenReviewDaysCount)}</span>
+          <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>${t('save', 'حفظ')}</span>
+          <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-gold-500 inline-block"></span>${t('plan_review_day_badge', 'مراجعة')}</span>
+          <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span>${t('recovered_badge', 'مستدرك')}</span>
         </div>
-        <div class="flex items-center gap-2.5 text-[10px]">
-          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>${t('save', 'حفظ')}</span>
-          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gold-500 inline-block"></span>${t('plan_review_day_badge', 'مراجعة')}</span>
-          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-600 inline-block"></span>${t('recovered_badge', 'مستدرك')}</span>
-        </div>
+        <span class="text-[10.5px] text-slate-400 dark:text-slate-500 font-medium">${formatStdNum(weekActiveDaysCount)}/7 ${t('days_unit', 'أيام')}</span>
       </div>
     </div>
   `;
